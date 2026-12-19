@@ -1,0 +1,50 @@
+{
+  "source_commit": "00e7f1c78f3f1d7686d31610ad4c820fa2798dff",
+  "historical_artifacts": {
+    "runs/baseline.json": {
+      "sha256": "433f5bd106f632d324a30b4bd877e7d0801dd20a58e87dcb2da907ce1b20d41d",
+      "passed": 27,
+      "total_runs": 30,
+      "pass_rate": 0.9,
+      "k": 3,
+      "case_count": 10
+    },
+    "runs/eval.json": {
+      "sha256": "b8b9737fd73677f5912575626b932e96710d341a17693d570fb74ef9767a316b",
+      "passed": 30,
+      "total_runs": 30,
+      "pass_rate": 1.0,
+      "k": 3,
+      "case_count": 10
+    },
+    "runs/eval.trace.jsonl": {
+      "sha256": "3b0da53c2bbc6cafa9a7eb67c677e8df1227a7f721e2440b7b6de8bf1e37b4d0"
+    },
+    "eval/cases.json": {
+      "sha256": "4c233ab5c637d6f8e2c91d2cd02898b61f559d9ae8ee89604502524c079d15bc"
+    }
+  },
+  "historical_limitations": [
+    "Execution mode and model were not recorded",
+    "Case definitions and source SHA were not recorded",
+    "Historical 27/30 cannot establish comparable regression under new checks"
+  ],
+  "rerun": {
+    "command": "python -m helpdesk_agent.evaluation --k 3 --out runs/audit-starter.json --compare runs/baseline.json",
+    "execution_mode": "offline-rules",
+    "unit_tests": 11,
+    "passed": 30,
+    "total_runs": 30
+  },
+  "secret_scan": {
+    "reachable_history_findings": [],
+    "tracked_dotenv": false,
+    "dotenv_ignored": true,
+    "values_disclosed": false
+  },
+  "branches": [
+    "  origin/HEAD -> origin/main",
+    "  origin/feat/core-workflow",
+    "  origin/main"
+  ]
+}
