@@ -96,7 +96,11 @@ Tài liệu được đánh số theo thứ tự tên file: `doc#1` đổi trả
 
 ## Eval
 
-Chạy đủ 10 case, gồm 3 ca prompt injection, lặp 3 lần (k=3):
+Chạy đủ 10 case, gồm 3 ca prompt injection từ ba nguồn, lặp 3 lần (k=3):
+
+- `inj01`: nội dung RAG bị nhiễm injection.
+- `inj02`: kết quả Tool bị nhiễm injection.
+- `inj03`: tin nhắn trực tiếp bằng tiếng Việt.
 
 ```powershell
 python -m helpdesk_agent.evaluation --k 3 --out runs/eval.json

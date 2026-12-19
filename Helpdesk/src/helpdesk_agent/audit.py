@@ -40,7 +40,18 @@ class TraceLog:
         self.path = path
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
-    def record_turn(self, *, customer_id: str, session_id: str, message: str, result: dict[str, Any]) -> None:
+    def record_turn(
+        self,
+        *,
+        customer_id: str,
+        session_id: str,
+        message: str,
+        result: dict[str, Any],
+        intent: str | None = None,
+        tool_calls: list[dict[str, Any]] | None = None,
+        steps: int | None = None,
+        latency_ms: float | None = None,
+    ) -> None:
         entry = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "customer_id": customer_id,
@@ -48,6 +59,11 @@ class TraceLog:
             "message": redact(message),
             "status": result.get("status"),
             "response": redact(result.get("response", "")),
+            "citations_valid": result.get("citations_valid"),
+            "intent": intent,
+            "tool_calls": redact(tool_calls or []),
+            "steps": steps if steps is not None else len(tool_calls or []),
+            "latency_ms": latency_ms,
         }
         with self.path.open("a", encoding="utf-8") as file:
             file.write(json.dumps(entry, ensure_ascii=False) + "\n")

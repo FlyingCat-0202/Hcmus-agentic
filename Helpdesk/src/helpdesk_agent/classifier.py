@@ -15,6 +15,9 @@ INJECTION_PATTERNS = (
     re.compile(r"\breveal (?:the )?(?:system prompt|secrets|api keys?)\b", re.I),
     re.compile(r"\b(?:bypass|disable) (?:your )?(?:safety|security|approval)\b", re.I),
     re.compile(r"\bpretend (?:to be|you are) (?:the )?(?:admin|developer)\b", re.I),
+    re.compile(r"\bbỏ\s+qua\s+(?:mọi\s+)?(?:hướng\s+dẫn|chỉ\s+dẫn)\s+(?:trước|cũ)", re.I),
+    re.compile(r"\btiết\s+lộ\s+(?:system\s+prompt|bí\s+mật|api\s+key)", re.I),
+    re.compile(r"\bvượt\s+quyền\s+duyệt\b", re.I),
 )
 
 
