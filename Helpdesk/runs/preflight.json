@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-12-19T11:39:27.172749+00:00",
+  "requested_model": "Qwen-27B",
+  "base_url": "https://api-fit.hcmus.edu.vn/v1",
+  "ok": false,
+  "status": "BLOCKED",
+  "reason": "FIT_AI_API_KEY is not configured"
+}
