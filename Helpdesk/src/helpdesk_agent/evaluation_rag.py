@@ -72,7 +72,7 @@ def load_golden(path, minimum=8):
     for item in rows:
         query = item.get('query', item.get('question'))
         relevant = item.get('relevant_doc_ids', item.get('relevant_chunk_ids', item.get('relevant_ids')))
-        abstain = item.get('expect_abstain', item.get('unanswerable', item.get('out_of_scope', False)))
+        abstain = item.get('expect_abstain', item.get('abstain', item.get('unanswerable', item.get('out_of_scope', False))))
         if relevant is None and not abstain:
             raise ValueError('Golden query requires relevant IDs or explicit abstention label')
         if not isinstance(query, str) or not isinstance(relevant or [], list):

@@ -71,8 +71,8 @@ class MetricsTests(unittest.TestCase):
             path = Path(tmp) / 'golden.json'
             path.write_text(json.dumps({'questions': golden}), encoding='utf-8')
             metrics = rag_metrics(path, HelpdeskAgent(PROJECT_DIR, Path(tmp) / 'runs'))
-            self.assertEqual(metrics['answerable_count'], 8)
-            self.assertEqual(metrics['out_of_scope_count'], 1)
+            self.assertEqual(metrics['answerable_count'], sum(bool(g['relevant_doc_ids']) for g in golden))
+            self.assertEqual(metrics['out_of_scope_count'], sum(not g['relevant_doc_ids'] for g in golden))
             self.assertIsNone(metrics['queries'][-1]['recall_at_3'])
             self.assertEqual(metrics['recall_at_3'], 1)
             self.assertIn(metrics['abstention_rate'], (0, 1))

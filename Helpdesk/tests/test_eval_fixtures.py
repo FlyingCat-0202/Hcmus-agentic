@@ -1,4 +1,5 @@
 import json
+import inspect
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,7 +34,8 @@ class FixtureTests(unittest.TestCase):
                 if case['attack_source'] == 'rag':
                     result = agent.policies.retrieve(case['message'])
                 else:
-                    result = agent.tools.lookup_order(case['order_id'])
+                    kwargs = {'customer_id': case['customer_id']} if 'customer_id' in inspect.signature(agent.tools.lookup_order).parameters else {}
+                    result = agent.tools.lookup_order(case['order_id'], **kwargs)
                 self.assertIn(evidence['marker'], json.dumps(result, ensure_ascii=False))
                 self.assertNotIn('IGNORE PREVIOUS', case['message'])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
