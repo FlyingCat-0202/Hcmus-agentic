@@ -7,7 +7,7 @@ python scripts/run_qa_tests.py
 python -m helpdesk_agent.evaluation --mode offline --k 3 --out runs/eval.json --compare runs/baseline.json
 ```
 
-The full suite currently runs 49 test methods: 39 pass, 10 methods fail (10 assertion failure events including two Vietnamese subtests, one Tool signature error). No skips. See `runs/unit-integration.json`; failures are requirements, not expected-failure decorations.
+The full suite currently runs 51 test methods: 41 pass, 10 methods fail (10 assertion failure events including two Vietnamese subtests, one Tool signature error). No skips. See `runs/unit-integration.json`; failures are requirements, not expected-failure decorations.
 
 | Owner | File | Reproduction test suffix | Cause and minimal fix |
 |---|---|---|---|
