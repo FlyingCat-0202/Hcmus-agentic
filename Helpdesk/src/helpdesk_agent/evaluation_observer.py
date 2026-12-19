@@ -23,7 +23,7 @@ def now():
 
 def safe(value):
     if isinstance(value, dict):
-        return {str(k): '[REDACTED]' if re.search(r'api.?key|authorization|secret|password|system.?prompt', str(k), re.I)
+        return {str(k): '[REDACTED]' if re.fullmatch(r'(?:(?:fit_ai_)?api[_-]?key|authorization|secret|password|system[_-]?prompt|access_token|refresh_token)', str(k), re.I)
                 else safe(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [safe(v) for v in value]

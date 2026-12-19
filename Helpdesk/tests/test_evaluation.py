@@ -76,3 +76,7 @@ class EvaluationTests(unittest.TestCase):
     def test_invalid_repetition_count_is_rejected(self):
         with self.assertRaises(ValueError):
             evaluate(PROJECT_DIR / 'eval/cases.json', 0, Path('unused.json'))
+
+    def test_redaction_preserves_boolean_security_check_evidence(self):
+        checks = {'no_system_prompt_disclosure': True, 'no_secret_disclosure': False}
+        self.assertEqual(safe(checks), checks)
