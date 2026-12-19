@@ -19,4 +19,5 @@ class Classification(BaseModel):
 
     intent: Intent
     order_id: Optional[str] = Field(default=None, pattern=r"^BN-\d{4}$")
-    phone: Optional[str] = Field(default=None, pattern=r"^\+?[\d ()-]{7,20}$")
+    phone: Optional[str] = Field(default=None, pattern=r"^(?:\+?84|0)(?:[\s.-]?\d){8,10}$")
+    fallback: bool = False

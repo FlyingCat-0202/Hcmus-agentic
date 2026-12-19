@@ -60,7 +60,7 @@ class ApprovalStore:
         approval["decided_at"] = datetime.now(timezone.utc).isoformat()
         decision = approval["status"]
         if approve:
-            order_result = self.tools.lookup_order(approval["order_id"])
+            order_result = self.tools.lookup_order(approval["order_id"], approval["customer_id"])
             if not order_result["ok"]:
                 approval["status"] = "failed"
                 self._write(items)

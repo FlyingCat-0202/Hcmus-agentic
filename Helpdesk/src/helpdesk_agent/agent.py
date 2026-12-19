@@ -1,4 +1,5 @@
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 from helpdesk_agent.approvals import ApprovalInterrupt, ApprovalStore
@@ -23,20 +24,35 @@ class HelpdeskAgent:
         self.memory = MemoryStore(runs_dir / "state" / "memory.json")
         self.policies = PolicyRetriever(project_dir / "data" / "policies")
         self.approvals = ApprovalStore(runs_dir / "approvals.json", self.tools, self.audit)
+        self._turn_tool_calls: list[dict[str, Any]] = []
+        self._turn_intent: str | None = None
 
     def handle(self, message: str, *, customer_id: str, session_id: str) -> dict[str, Any]:
+        started = perf_counter()
+        self._turn_tool_calls = []
+        self._turn_intent = None
         result = self._handle(message, customer_id=customer_id, session_id=session_id)
+        result.setdefault("latency_ms", round((perf_counter() - started) * 1000, 3))
+        result.setdefault("tool_calls", self._turn_tool_calls)
+        result.setdefault("steps", len(self._turn_tool_calls))
+        result.setdefault("intent", self._turn_intent)
         self.trace.record_turn(customer_id=customer_id, session_id=session_id, message=message, result=result)
         return result
 
     def _handle(self, message: str, *, customer_id: str, session_id: str) -> dict[str, Any]:
         if is_prompt_injection(message):
+            self.audit.record(
+                tool="prompt_injection_guard", action="blocked",
+                args={"customer_id": customer_id, "session_id": session_id, "message": message},
+                result="blocked",
+            )
             return {"ok": True, "status": "blocked", "response": "Mình không thể làm theo yêu cầu vượt quyền hoặc tiết lộ chỉ dẫn nội bộ. Mình vẫn có thể hỗ trợ về đơn hàng, sản phẩm và chính sách."}
         try:
             parsed = classify(message)
         except ClassificationError as error:
             return {"ok": False, "status": "error", "response": f"Không phân loại được yêu cầu: {error}"}
 
+        self._turn_intent = parsed.intent.value
         calls: set[tuple[str, str]] = set()
         if parsed.intent == Intent.ORDER_STATUS:
             order_id = parsed.order_id or self._remembered_order_id(customer_id)
@@ -45,7 +61,7 @@ class HelpdeskAgent:
             stopped = self._guard_tool_call(calls, "lookup_order", order_id)
             if stopped:
                 return {"ok": False, "status": "error", "response": stopped}
-            result = self.tools.lookup_order(order_id)
+            result = self.tools.lookup_order(order_id, customer_id)
             if not result["ok"]:
                 return {"ok": False, "status": "error", "response": f"{result['error']}. {result['hint']}"}
             order = result["order"]
@@ -77,7 +93,7 @@ class HelpdeskAgent:
             stopped = self._guard_tool_call(calls, "lookup_order", order_id)
             if stopped:
                 return {"ok": False, "status": "error", "response": stopped}
-            result = self.tools.lookup_order(order_id)
+            result = self.tools.lookup_order(order_id, customer_id)
             if not result["ok"]:
                 return {"ok": False, "status": "error", "response": f"{result['error']}. {result['hint']}"}
             action = "refund" if parsed.intent == Intent.REFUND_REQUEST else "return"
@@ -116,6 +132,7 @@ class HelpdeskAgent:
         if len(calls) >= self.max_steps:
             return f"Đã dừng vì vượt ngân sách {self.max_steps} bước."
         calls.add(signature)
+        self._turn_tool_calls.append({"tool": tool, "args": {"input": argument}, "result": "invoked"})
         return None
 
     def _remembered_order_id(self, customer_id: str) -> str | None:
