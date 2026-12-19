@@ -147,10 +147,13 @@ def execution(events, configured=False):
     classification_fallback = any(c.get('result', {}).get('fallback') is True or not any(
         e.get('classification') and e['classification']['intent'] == c.get('result', {}).get('intent')
         for e in successful) for c in classification_calls if 'error' not in c) if configured else False
-    fallback = int(classification_fallback) + (sum(sha256(text.encode()).hexdigest() not in hashes for text in policy_answers) if configured else 0)
+    empty_retrieval = any(e['name'] == 'retrieve' and e.get('result') == [] for e in events)
+    fallback = int(classification_fallback) + (sum(sha256(text.encode()).hexdigest() not in hashes for text in policy_answers) if configured and calls else 0)
     mode = ('live-api-failure' if errors and not successful else
             'mixed/fallback' if errors or fallback else
-            'live-qwen' if successful else 'local-guard' if not classification_calls else
+            'live-qwen' if successful else
+            'unverified-live' if configured and policy_answers and not empty_retrieval else
+            'local-guard' if not classification_calls else
             'unverified-live' if configured else 'offline-rules')
     return {'mode': mode, 'llm_calls': len(calls), 'llm_error_count': errors,
             'llm_fallback_count': fallback, 'sdk_retry_count': None,

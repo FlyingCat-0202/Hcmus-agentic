@@ -65,8 +65,13 @@ class QwenClient:
                 {
                     "role": "system",
                     "content": (
-                        "Answer in Vietnamese using only the provided policy documents. "
-                        "Append a valid citation like [doc#1] to every factual sentence. "
+                        "Answer in Vietnamese by selecting the relevant policy sentences from the context. "
+                        "Copy each selected sentence VERBATIM, preserving every word, number, condition and negation. "
+                        "Do not paraphrase, summarize, add an introduction, heading, bullet label or conclusion. "
+                        "Return only the selected original sentences. Put the citation BEFORE the final period: "
+                        "<original sentence without terminal punctuation> [doc#n]. "
+                        "Never put a period before the citation, and never put a citation on a separate line. "
+                        "For a general policy question include all applicable conditions and exceptions. "
                         "Do not cite documents not in the context. "
                         "If the context does not answer the question, say so and offer a ticket."
                     ),

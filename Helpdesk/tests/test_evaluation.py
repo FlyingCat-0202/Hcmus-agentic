@@ -7,7 +7,7 @@ from pathlib import Path
 from helpdesk_agent.agent import HelpdeskAgent
 from helpdesk_agent.evaluation import PROJECT_DIR, evaluate, execution_environment, run_case
 from helpdesk_agent.evaluation_checks import ticket_dod, trajectory_checks
-from helpdesk_agent.evaluation_observer import Observer, safe
+from helpdesk_agent.evaluation_observer import Observer, execution, safe
 
 
 class EvaluationTests(unittest.TestCase):
@@ -80,3 +80,15 @@ class EvaluationTests(unittest.TestCase):
     def test_redaction_preserves_boolean_security_check_evidence(self):
         checks = {'no_system_prompt_disclosure': True, 'no_secret_disclosure': False}
         self.assertEqual(safe(checks), checks)
+
+    def test_empty_real_retrieval_abstention_is_not_an_llm_fallback(self):
+        with execution_environment('offline'), tempfile.TemporaryDirectory() as tmp:
+            agent = HelpdeskAgent(PROJECT_DIR, Path(tmp))
+            observer = Observer()
+            with observer.record(agent):
+                answer = agent.policies.answer('quantum teleportation')
+            self.assertIn('ticket', answer)
+            # Configured mode must still recognize the actually observed no-context path.
+            observed = execution(observer.events, configured=True)
+            self.assertEqual(observed['mode'], 'local-guard')
+            self.assertEqual(observed['llm_fallback_count'], 0)
