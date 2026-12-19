@@ -186,7 +186,7 @@ class HelpdeskAgent:
                 {
                     "tool": "lookup_order",
                     "args": {"order_id": order_id, "customer_id": customer_id},
-                    "result": truncate_text(str(denied["error"]), self.max_tool_output_chars),
+                    "result": denied,
                 }
             )
             return denied
@@ -194,10 +194,7 @@ class HelpdeskAgent:
             {
                 "tool": "lookup_order",
                 "args": {"order_id": order_id},
-                "result": truncate_text(
-                    "ok" if result.get("ok") else str(result.get("error", "")),
-                    self.max_tool_output_chars,
-                ),
+                "result": result,
             }
         )
         return result
@@ -392,10 +389,7 @@ class HelpdeskAgent:
                 {
                     "tool": "check_inventory",
                     "args": {"product": product},
-                    "result": truncate_text(
-                        "ok" if result.get("ok") else str(result.get("error", "")),
-                        self.max_tool_output_chars,
-                    ),
+                    "result": result,
                 }
             )
             if not result["ok"]:
@@ -431,7 +425,10 @@ class HelpdeskAgent:
                 {
                     "tool": "retrieve_policy",
                     "args": {"query": truncate_text(message, 120)},
-                    "result": truncate_text(response, self.max_tool_output_chars),
+                    "result": {
+                        "response": truncate_text(response, self.max_tool_output_chars),
+                        "citations_valid": valid,
+                    },
                 }
             )
             return (
@@ -468,7 +465,10 @@ class HelpdeskAgent:
                     {
                         "tool": "retrieve_policy",
                         "args": {"query": "exchange"},
-                        "result": truncate_text(policy_response, self.max_tool_output_chars),
+                        "result": {
+                            "response": truncate_text(policy_response, self.max_tool_output_chars),
+                            "citations_valid": self.policies.citations_valid(policy_response),
+                        },
                     }
                 )
                 if not self.policies.citations_valid(policy_response):
@@ -491,7 +491,7 @@ class HelpdeskAgent:
                     {
                         "tool": "request_approval",
                         "args": {"order_id": order_id, "action": action},
-                        "result": f"pending:{interrupt.approval['approval_id']}",
+                        "result": {"status": "pending", "approval_id": interrupt.approval["approval_id"]},
                     }
                 )
                 response = f"{policy_response} " if policy_response else ""
@@ -521,7 +521,7 @@ class HelpdeskAgent:
                 {
                     "tool": "create_ticket",
                     "args": {"customer_id": customer_id},
-                    "result": result.get("ticket_id") if result.get("ok") else str(result.get("error", "")),
+                    "result": result,
                 }
             )
             return (

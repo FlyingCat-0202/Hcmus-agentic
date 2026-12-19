@@ -1,11 +1,14 @@
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
 
 from helpdesk_agent.agent import HelpdeskAgent
 from helpdesk_agent.classifier import ClassificationError, classify
 from helpdesk_agent.policies import PolicyRetriever
+from helpdesk_agent.tools import ToolError
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 
@@ -62,6 +65,27 @@ class AgentTests(unittest.TestCase):
         event = json.loads((self.runs / "audit.jsonl").read_text(encoding="utf-8").splitlines()[0])
         self.assertEqual(event["action"], "write")
         self.assertEqual(event["args"]["order_id"], "BN-1001")
+
+    def test_concurrent_approval_decisions_write_one_transaction(self):
+        response = self.agent.handle("Hoàn tiền đơn BN-1001", customer_id="KH-001", session_id="s1")
+        approval_id = response["approval"]["approval_id"]
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(executor.map(lambda _: self.agent.approvals.decide(approval_id, True), range(2)))
+        self.assertEqual(sum(result["ok"] for result in results), 1)
+        transactions = (self.runs / "transactions.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(transactions), 1)
+        self.assertEqual(json.loads(transactions[0])["approval_id"], approval_id)
+
+    def test_failed_ticket_tool_is_recorded_as_failed_in_trace(self):
+        with patch.object(
+            self.agent.tools,
+            "create_ticket",
+            side_effect=ToolError("Ticket unavailable", "Try again later."),
+        ):
+            result = self.agent.handle("Tôi cần nhân viên hỗ trợ", customer_id="KH-001", session_id="s1")
+        self.assertEqual(result["status"], "error")
+        trace = json.loads((self.runs / "trace.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(trace["tool_calls"][0]["result"]["error"], "Ticket unavailable")
 
     def test_policy_answers_have_valid_citations(self):
         result = self.agent.handle("Chính sách đổi trả như thế nào?", customer_id="KH-001", session_id="s1")

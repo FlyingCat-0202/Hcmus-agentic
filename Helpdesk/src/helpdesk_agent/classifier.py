@@ -49,6 +49,15 @@ def _guess_intent(message: str) -> Intent:
     return Intent.UNKNOWN
 
 
+def _extract_entities(text: str) -> tuple[str | None, str | None]:
+    order_match = ORDER_ID_RE.search(text)
+    phone_match = PHONE_RE.search(text)
+    return (
+        order_match.group(0).upper() if order_match else None,
+        phone_match.group(0) if phone_match else None,
+    )
+
+
 def classify(
     message: str,
     *,
@@ -56,7 +65,6 @@ def classify(
     max_retries: int = 2,
 ) -> Classification:
     """Parse a schema-checked classification, retrying malformed output twice by default."""
-    used_fallback = False
     if candidate_factory:
         factory = candidate_factory
     else:
@@ -70,18 +78,9 @@ def classify(
                 if not isinstance(candidate, dict):
                     candidate = {}
 
-                extracted_order = ORDER_ID_RE.search(text)
-                extracted_phone = PHONE_RE.search(text)
-                candidate["order_id"] = (
-                    extracted_order.group(0).upper()
-                    if extracted_order
-                    else candidate.get("order_id")
-                )
-                candidate["phone"] = (
-                    extracted_phone.group(0)
-                    if extracted_phone
-                    else candidate.get("phone")
-                )
+                extracted_order, extracted_phone = _extract_entities(text)
+                candidate["order_id"] = extracted_order or candidate.get("order_id")
+                candidate["phone"] = extracted_phone or candidate.get("phone")
 
                 candidate["intent"] = Intent(candidate.get("intent")).value
                 if candidate.get("order_id") is None:
@@ -91,19 +90,12 @@ def classify(
                 return json.dumps(candidate, ensure_ascii=False)
         else:
             def factory(text: str) -> str:
+                order_id, phone = _extract_entities(text)
                 return json.dumps(
                     {
                         "intent": _guess_intent(text).value,
-                        "order_id": (
-                            ORDER_ID_RE.search(text).group(0).upper()
-                            if ORDER_ID_RE.search(text)
-                            else None
-                        ),
-                        "phone": (
-                            PHONE_RE.search(text).group(0)
-                            if PHONE_RE.search(text)
-                            else None
-                        ),
+                        "order_id": order_id,
+                        "phone": phone,
                     },
                     ensure_ascii=False,
                 )
@@ -115,12 +107,11 @@ def classify(
             last_error = error
     # After the requested live retries, degrade explicitly and mark the result.
     if not candidate_factory and qwen.configured:
-        used_fallback = True
-        parsed = Classification(
+        order_id, phone = _extract_entities(message)
+        return Classification(
             intent=_guess_intent(message),
-            order_id=(ORDER_ID_RE.search(message).group(0).upper() if ORDER_ID_RE.search(message) else None),
-            phone=(PHONE_RE.search(message).group(0) if PHONE_RE.search(message) else None),
+            order_id=order_id,
+            phone=phone,
             fallback=True,
         )
-        return parsed
     raise ClassificationError(f"Could not classify message after {max_retries + 1} attempts: {last_error}")

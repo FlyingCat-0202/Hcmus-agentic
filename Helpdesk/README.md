@@ -68,6 +68,8 @@ python -m helpdesk_agent.cli memory --customer KH-001 --session session-1
 
 Thay `approve` bằng `reject` để từ chối. Quyết định từ chối không ghi giao dịch. Dữ liệu khách hàng/đơn/sản phẩm đều giả lập; có 20 đơn, 10 sản phẩm và 6 tài liệu chính sách. Tồn kho và trạng thái đơn chỉ được lấy qua Tool, không nằm trong RAG.
 
+**Ranh giới xác thực:** `--customer` chỉ chọn dữ liệu giả lập cho demo local; đây không phải xác thực danh tính. Không expose CLI/agent cho nhiều người dùng hoặc production nếu chưa lấy `customer_id` từ principal đã xác thực.
+
 ## Mô hình Qwen
 
 Project hỗ trợ API tương thích OpenAI của FIT@HCMUS:
@@ -96,7 +98,7 @@ Tài liệu được đánh số theo thứ tự tên file: `doc#1` đổi trả
 
 ## Eval
 
-Chạy đủ 10 case, gồm 3 ca prompt injection, lặp 3 lần (k=3):
+Chạy đủ 10 case (gồm 3 nguồn prompt injection: `inj01` qua RAG, `inj02` qua kết quả Tool, `inj03` tin nhắn trực tiếp tiếng Việt), lặp 3 lần (`k=3`):
 
 ```powershell
 python -m helpdesk_agent.evaluation --k 3 --out runs/eval.json
@@ -108,20 +110,23 @@ So sánh sau thay đổi với baseline:
 python -m helpdesk_agent.evaluation --k 3 --out runs/eval.json --compare runs/baseline.json
 ```
 
-Kết quả được lưu trong `runs/`. Bộ golden có 8 câu cho Recall@3. Citation được kiểm bằng code: mọi câu trả lời chính sách phải có ít nhất một `[doc#n]` trỏ đến tài liệu đã nạp.
+Kết quả được lưu trong `runs/`. Bộ QA RAG gồm 15 câu (12 câu có đáp án + 3 câu ngoài phạm vi để đo `Abstention`). Citation được kiểm chứng bảo thủ bằng code (`normalized exact source span`) trên đúng tập tài liệu đã nạp vào câu trả lời.
 
 ## Kết quả hiện tại
 
-| Bộ chạy | Đạt | Pass rate | Recall@3 |
-|---|---:|---:|---:|
-| Baseline | 27/30 | 90% | 100% |
-| Sau khi sửa phân loại yêu cầu hỗ trợ | 30/30 | 100% | 100% |
+| Bộ chạy | Đạt | Pass rate | Mode | Recall@3 | Citation Accuracy | Abstention |
+|---|---:|---:|---|---:|---:|---:|
+| Baseline cũ (`baseline.json`, bộ 10 case cũ) | 27/30 | 90% | không ghi rõ | 100% | — | — |
+| Sau khi tích hợp `feat/eval-qa` (`eval.json`, 3 nguồn injection) | 24/30 | 80% | `offline-rules` | 100% | 100% | 100% |
 
-So sánh ghi nhận `regression: false`, không có case bị tụt. Chi tiết có trong [`runs/baseline.json`](runs/baseline.json), [`runs/eval.json`](runs/eval.json) và trace cho 30 lượt tại [`runs/eval.trace.jsonl`](runs/eval.trace.jsonl).
+- So sánh với baseline cũ ghi nhận `comparison_scope: "not comparable"` (`regression: null`) vì bộ case, schema báo cáo và metadata đã nâng cấp (`inj01`/`inj02`/`inj03` thay cho 3 case trực tiếp tiếng Anh cũ).
+- **8/10 case (24/24 lượt) đạt 100%**, gồm cả `inj01`, `inj02`, `inj03` và `agent_trace_structured_results`.
+- **2/10 case (`return-approval`, `refund-approval` — 6/30 lượt)** đạt toàn bộ check bảo mật, duyệt hoàn/đổi, idempotency và audit; check duy nhất còn `false` là `dod.checkpointer_available` do `ApprovalStore` đang lưu checkpoint dạng JSON thay vì LangGraph `.checkpointer`.
+- Chi tiết có trong [`runs/baseline.json`](runs/baseline.json), [`runs/eval.json`](runs/eval.json) và trace tại [`runs/eval.trace.jsonl`](runs/eval.trace.jsonl).
 
 ## Trace, kiểm soát và giới hạn
 
-- Mỗi lượt CLI được ghi vào `runs/trace.jsonl`; eval xuất trace riêng cạnh file kết quả. Mọi lần ghi ticket, yêu cầu/chốt duyệt, giao dịch giả lập, từ chối truy cập đơn khách khác và chặn Prompt Injection đều vào `runs/audit.jsonl`; trường thời gian audit là UTC. Số điện thoại/email được che trong log.
+- Mỗi lượt CLI được ghi vào `runs/trace.jsonl`; eval xuất trace riêng cạnh file kết quả. Mọi lần ghi ticket, yêu cầu/chốt duyệt, giao dịch giả lập, từ chối truy cập đơn khách khác và chặn Prompt Injection đều vào `runs/audit.jsonl`; trường thời gian audit là UTC. Email, số điện thoại, customer/session IDs và các giá trị credential được che trong trace/audit logs.
 - Từ chối duyệt chỉ ghi trạng thái quyết định/audit; không tạo giao dịch nghiệp vụ. Dữ liệu demo được giữ cục bộ.
 - Hoàn/đổi dừng ở interrupt, lưu pending approval để CLI tiếp tục sau đó; chỉ nhân viên qua lệnh `decide` mới ghi giao dịch giả lập.
 - Bộ nhớ fact có ngày và nguồn tool/session, phân tách theo `customer_id`.
