@@ -190,9 +190,9 @@ def evaluate(cases_path: Path, k: int, output_path: Path, *, mode='auto', projec
     return report
 
 
-def recall_at_3(golden_path, agent):
+def recall_at_3(golden_path, agent, abstention_path=None):
     from helpdesk_agent.evaluation_rag import rag_metrics
-    return rag_metrics(golden_path, agent)
+    return rag_metrics(golden_path, agent, abstention_path)
 
 
 def main():
@@ -202,6 +202,7 @@ def main():
     parser.add_argument('--out', type=Path, default=PROJECT_DIR / 'runs/eval.json')
     parser.add_argument('--cases', type=Path, default=PROJECT_DIR / 'eval/cases.json')
     parser.add_argument('--golden', type=Path, default=PROJECT_DIR / 'eval/golden.json')
+    parser.add_argument('--abstention', type=Path, default=PROJECT_DIR / 'eval/qa_abstention.json')
     parser.add_argument('--compare', type=Path)
     parser.add_argument('--mode', choices=['auto', 'offline', 'live'], default='auto')
     parser.add_argument('--preflight', action='store_true', help='Make one real classification request and exit')
@@ -217,7 +218,10 @@ def main():
         raise SystemExit(0 if result['ok'] else 2)
     report = evaluate(args.cases, args.k, args.out, mode=args.mode)
     with execution_environment('offline' if report['execution_mode'] == 'offline-rules' else args.mode), tempfile.TemporaryDirectory() as tmp:
-        metrics = recall_at_3(args.golden, HelpdeskAgent(PROJECT_DIR, Path(tmp)))
+        metrics = recall_at_3(args.golden, HelpdeskAgent(PROJECT_DIR, Path(tmp)), args.abstention)
+    if report['execution_mode'] == 'live-qwen' and any(q['execution']['mode'] not in {'live-qwen', 'local-guard'} for q in metrics['queries']):
+        metrics['quality_passed'] = False
+        metrics['strict_live_failure'] = True
     report['rag'] = metrics
     if args.compare:
         from helpdesk_agent.evaluation_regression import compare_reports

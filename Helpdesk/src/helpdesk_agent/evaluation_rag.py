@@ -63,11 +63,11 @@ def preflight():
     return safe(result)
 
 
-def load_golden(path):
+def load_golden(path, minimum=8):
     data = json.loads(path.read_text(encoding='utf-8'))
     rows = data if isinstance(data, list) else data.get('queries', data.get('cases', data.get('questions')))
-    if not isinstance(rows, list) or len(rows) < 8:
-        raise ValueError('Golden set must contain at least eight queries')
+    if not isinstance(rows, list) or len(rows) < minimum:
+        raise ValueError(f'Golden set must contain at least {minimum} queries')
     adapted = []
     for item in rows:
         query = item.get('query', item.get('question'))
@@ -81,8 +81,10 @@ def load_golden(path):
     return adapted
 
 
-def rag_metrics(golden_path, agent):
+def rag_metrics(golden_path, agent, abstention_path=None):
     golden = load_golden(golden_path)
+    if abstention_path is not None:
+        golden += load_golden(abstention_path, minimum=1)
     rows = []
     total_relevant = total_hits = precision_sum = 0
     existence = supported = claims = unverified = 0
@@ -118,6 +120,7 @@ def rag_metrics(golden_path, agent):
     answerable = sum(bool(r['relevant_doc_ids']) for r in rows)
     out_of_scope = [r for r in rows if r['expect_abstain']]
     return {'golden_sha256': hashlib.sha256(golden_path.read_bytes()).hexdigest(),
+            'supplemental_abstention_sha256': hashlib.sha256(abstention_path.read_bytes()).hexdigest() if abstention_path else None,
             'query_count': len(rows), 'answerable_count': answerable, 'out_of_scope_count': len(out_of_scope),
             'recall_at_3': total_hits / total_relevant if total_relevant else None,
             'precision_at_3': precision_sum / answerable if answerable else None,

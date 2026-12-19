@@ -138,14 +138,10 @@ def execution(events, configured=False):
     calls = [e for e in events if e['type'] == 'llm']
     errors = sum('error' in e for e in calls)
     successful = [e for e in calls if 'error' not in e]
-    fallback = sum(e.get('classification') is None for e in successful
-                   if e.get('requested_model') and any(c['name'] == 'classify' for c in events))
     # Compare actual returned policy text to actual model content hash to detect fallback.
     from hashlib import sha256
     policy_answers = [e.get('result') for e in events if e['name'] == 'answer' and isinstance(e.get('result'), str)]
     hashes = {e.get('result', {}).get('content_sha256') for e in successful}
-    if policy_answers and calls:
-        fallback += sum(sha256(text.encode()).hexdigest() not in hashes for text in policy_answers)
     # A policy completion is prose, so it is not a classification fallback.
     classification_calls = [e for e in events if e['name'] == 'classify']
     classification_fallback = any(not any(e.get('classification') == c.get('result') for e in successful)

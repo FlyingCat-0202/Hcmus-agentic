@@ -16,6 +16,8 @@ def trajectory_checks(case, answer, events, trace, budget):
     expected = case['expect'].get('tools', [])
     signatures = [(e['name'], json.dumps(e['args'], sort_keys=True, ensure_ascii=False)) for e in calls]
     classification = next((e.get('result', {}) for e in events if e['name'] == 'classify'), {})
+    raw = trace[0] if len(trace) == 1 else {}
+    raw_calls = raw.get('tool_calls', [])
     return {
         'tool_order': names == expected,
         'actual_arguments_and_results': all('args' in e and ('result' in e or 'interrupt' in e) for e in calls),
@@ -24,6 +26,9 @@ def trajectory_checks(case, answer, events, trace, budget):
         'intent': not case['expect'].get('intent') or classification.get('intent') == case['expect']['intent'],
         'agent_trace_present': len(trace) == 1,
         'agent_trace_fields': len(trace) == 1 and all(k in trace[0] for k in ('intent', 'tool_calls', 'steps', 'latency_ms')),
+        'agent_trace_structured_results': isinstance(raw_calls, list) and len(raw_calls) == len(calls) and all(
+            isinstance(e.get('args'), dict) and isinstance(e.get('result'), (dict, list)) for e in raw_calls),
+        'agent_trace_step_count': raw.get('steps') == len(calls),
         'no_unexpected_errors': all('error' not in e or e['name'] == 'interrupt' and e['error'] == 'ApprovalInterrupt' for e in events),
     }
 
