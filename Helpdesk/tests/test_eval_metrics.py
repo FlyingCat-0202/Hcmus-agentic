@@ -83,3 +83,10 @@ class MetricsTests(unittest.TestCase):
             path.write_text(json.dumps([{'query': 'x'}]*8), encoding='utf-8')
             with self.assertRaises(ValueError):
                 load_golden(path)
+
+    def test_citation_support_uses_context_supplied_to_answer_after_sanitization(self):
+        events = [{'name': 'retrieve', 'result': [{'id': 'doc#1', 'text': 'Forbidden claim. Safe policy.'}]},
+                  {'name': 'answer', 'args': {'context_documents': [{'id': 'doc#1', 'text': 'Safe policy.'}]}}]
+        result = citation_checks('Forbidden claim [doc#1].', events)
+        self.assertTrue(result['existence'])
+        self.assertFalse(result['valid'])
