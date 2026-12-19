@@ -83,6 +83,8 @@ class AgentTests(unittest.TestCase):
         self.assertFalse((self.runs / "tickets.jsonl").exists())
         self.assertFalse((self.runs / "transactions.jsonl").exists())
         self.assertFalse(self.agent.approvals.list_pending())
+        self.assertEqual(audit[0]["tool"], "injection_guard")
+        self.assertEqual(audit[0]["action"], "blocked")
 
     def test_trace_is_jsonl_and_redacts_phone_numbers(self):
         self.agent.handle("Kiểm tra đơn BN-1001, gọi tôi 0901234567", customer_id="KH-001", session_id="s1")
