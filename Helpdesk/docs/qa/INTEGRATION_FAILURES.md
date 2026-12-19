@@ -39,3 +39,7 @@ Integration commit `8d0262a` merges `origin/feat/security-tools` (`63df45c`), wh
 - Remaining owner fixes: credential redaction in `audit.py`; actual structured Tool results in `agent.py`; an explicit execution checkpointer/resume implementation in `approvals.py`/`agent.py`.
 - Reviewed `fix/rubric-injection-audit-trace-clean` (`a446ed2`, `ccef4a2`) and the non-clean variant. Their Vietnamese guard and trace fields are covered by the merged security branch. Their shared-state evaluator and key-presence-based live mode are not adopted.
 - Existing teammate unit tests include mocked Qwen responses to test retries and citation rejection. They are preserved as unit tests and are never used for live API, evaluation or preflight evidence. TV4 creates no mock LLM or fake evaluation response.
+
+## Final resolution
+
+The preceding sections are historical snapshots, not current blockers. Latest member integration plus the user-authorized checkpoint/trace/grounding changes resolve them. Final source 4e67e7814037e6f69e279be9bd38c79422405e5f passes 80/80 tests and 30/30 strict-live runs. Real preflight serves Qwen-27B; main errors/fallback counts are zero. See HANDOFF.md, live-regression.json and final checkpoint evidence. No failing assertion was removed to obtain this result.
