@@ -40,6 +40,12 @@ class RagSkillTests(unittest.TestCase):
         self.assertIn("ticket", answer.casefold())
         self.assertFalse(self.retriever.citations_valid(answer))
 
+    def test_short_warranty_queries_retrieve_warranty_policy(self):
+        for query in ("Bảo hành thế nào?", "Chính sách bảo hành?"):
+            with self.subTest(query=query):
+                docs = self.retriever.retrieve(query, limit=3)
+                self.assertIn("doc#6", {doc["id"] for doc in docs})
+
     def test_out_of_domain_query_abstains_without_specific_keywords(self):
         queries = [
             "Chính sách bảo hành pin laptop của hãng ACME?",

@@ -54,7 +54,7 @@ class PolicyRetriever:
         stopwords = {
             "cho", "của", "có", "không", "là", "mấy", "như", "nào", "thế",
             "và", "với", "được", "trong", "khi", "tại", "bằng", "một",
-            "thông", "minh", "bảo", "hành", "chính", "sách",
+            "thông", "minh", "chính", "sách",
         }
         return {
             term
@@ -113,7 +113,13 @@ class PolicyRetriever:
                 len(query_content & self._content_terms(doc["text"])) / len(query_content)
                 for doc in unique_docs
             ) if query_content else 0
-            if coverage < 0.35:
+            warranty_terms = {"bảo", "hành"}
+            specific_terms = query_content - warranty_terms
+            warranty_coverage = max(
+                len(specific_terms & self._content_terms(doc["text"])) / len(specific_terms)
+                for doc in unique_docs
+            ) if warranty_terms & query_content and specific_terms else 1
+            if coverage < 0.35 or warranty_coverage < 0.35:
                 return []
         return unique_docs
 
