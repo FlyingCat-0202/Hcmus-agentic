@@ -44,24 +44,24 @@ Hiện trạng đã có khung chạy end-to-end, `tests/test_agent.py`, `runs/ba
 
 | Thành viên | Vai trò | Branch | File phụ trách chính | Ưu tiên |
 |---|---|---|---|---|
-| **TV1** | Lead · Core Agent, Workflow & Demo | `feat/core-workflow` | `src/helpdesk_agent/{agent,approvals,memory,cli}.py`, `README.md`, video demo | P0 + P1 |
-| **TV2** | Tools, Classifier, Security & Trace | `feat/security-tools` | `src/helpdesk_agent/{classifier,models,llm,tools,audit}.py`, `tests/test_security_tools.py` | P0 + P1 (+P2 MCP) |
-| **TV3** | RAG, Kho tri thức & Agent Skill | `feat/rag-skill` | `src/helpdesk_agent/policies.py`, `data/policies/*.md`, `skills/return-exchange/SKILL.md`, `eval/golden.json`, `tests/test_rag_skill.py` | P0 + P1 (+P2 Reviewer) |
-| **TV4** | Eval, Red-team Injection 3 nguồn & QA | `feat/eval-qa` | `eval/cases.json`, `src/helpdesk_agent/evaluation.py`, `tests/test_agent.py`, `runs/baseline.json`, `runs/eval.json` | P0 + P1 |
+| **Thiện** (TV1) | Lead · Core Agent, Workflow & Demo | `feat/core-workflow` | `src/helpdesk_agent/{agent,approvals,memory,cli}.py`, `README.md`, video demo | P0 + P1 |
+| **Quân** (TV2) | Tools, Classifier, Security & Trace | `feat/security-tools` | `src/helpdesk_agent/{classifier,models,llm,tools,audit}.py`, `tests/test_security_tools.py` | P0 + P1 (+P2 MCP) |
+| **Thức** (TV3) | RAG, Kho tri thức & Agent Skill | `feat/rag-skill` | `src/helpdesk_agent/policies.py`, `data/policies/*.md`, `skills/return-exchange/SKILL.md`, `eval/golden.json`, `tests/test_rag_skill.py` | P0 + P1 (+P2 Reviewer) |
+| **Đạt** (TV4) | Eval, Red-team Injection 3 nguồn & QA | `feat/eval-qa` | `eval/cases.json`, `src/helpdesk_agent/evaluation.py`, `tests/test_agent.py`, `runs/baseline.json`, `runs/eval.json` | P0 + P1 |
 
 ---
 
 ## 4. Chi tiết công việc từng thành viên
 
-### TV1 — Lead, Core Agent, Workflow & Video Demo
+### Thiện (TV1) — Lead, Core Agent, Workflow & Video Demo
 - **Branch:** `feat/core-workflow`
 - **File sở hữu:** `src/helpdesk_agent/{agent,approvals,memory,cli}.py`, `README.md`, video demo.
 - **Công việc:**
   1. **[P0]** Bảo mật repo: gỡ `Helpdesk/.env` khỏi mọi bản zip/commit chia sẻ, kiểm tra git history và đổi `FIT_AI_API_KEY` nếu đã lộ.
-  2. **[P0]** Tích hợp vào `agent.py` sau khi TV2 & TV3 merge:
+  2. **[P0]** Tích hợp vào `agent.py` sau khi Quân & Thức merge:
      - Khi chặn Injection (`status="blocked"`), gọi `audit.record(...)` thay vì return im lặng.
      - Truyền `customer_id` vào `lookup_order()` để chặn xem đơn của khách khác.
-     - Ghi đủ `intent`, `tool_calls`, `steps`, `latency_ms` qua `TraceLog` (từ TV2).
+     - Ghi đủ `intent`, `tool_calls`, `steps`, `latency_ms` qua `TraceLog` (từ Quân).
      - Đọc động `skills/return-exchange/SKILL.md` thay vì hardcode (tham khảo `stage-02-skills/skill_catalog.py` trong `demo.zip`).
   3. **[P0]** `README.md`: thêm bảng **Chọn bậc tự chủ (Bậc 0 / 1–2 / 3 / 4)** cho từng loại yêu cầu (tra đơn, tồn kho, chính sách, tạo ticket, đổi trả/hoàn tiền) kèm lý do.
   4. **[P1]** Context & Memory (Buổi 2): thêm cắt độ dài tool output và hàm compact lịch sử hội thoại khi vượt ngưỡng; mở rộng `memory.py` lưu thêm fact hữu ích từ hội thoại (vd. size giày, lý do).
@@ -73,7 +73,7 @@ Hiện trạng đã có khung chạy end-to-end, `tests/test_agent.py`, `runs/ba
      - 1 ca Injection bị chặn có ghi `audit.jsonl`.
 - **DoD:** CLI chạy mượt 4 cảnh demo; git sạch không dính `.env`; `README.md` đầy đủ các mục bắt buộc.
 
-### TV2 — Tools, Classifier, Security & Trace
+### Quân (TV2) — Tools, Classifier, Security & Trace
 - **Branch:** `feat/security-tools`
 - **File sở hữu:** `src/helpdesk_agent/{classifier,models,llm,tools,audit}.py`, `tests/test_security_tools.py`.
 - **Công việc:**
@@ -88,11 +88,11 @@ Hiện trạng đã có khung chạy end-to-end, `tests/test_agent.py`, `runs/ba
 - **DoD:** `tests/test_security_tools.py` pass các case: injection TV/TA, cross-customer lookup bị chặn, retry Qwen giả lập, trace đủ trường bắt buộc.
 - **Lệnh kiểm chứng:** `python -m unittest discover -s tests -v`
 
-### TV3 — RAG, Kho tri thức & Agent Skill
+### Thức (TV3) — RAG, Kho tri thức & Agent Skill
 - **Branch:** `feat/rag-skill`
 - **File sở hữu:** `src/helpdesk_agent/policies.py`, `data/policies/*.md`, `skills/return-exchange/SKILL.md`, `eval/golden.json`, `tests/test_rag_skill.py`.
 - **Công việc:**
-  1. **[P0]** `skills/return-exchange/SKILL.md`: thêm YAML frontmatter (`name`, `description`) đúng chuẩn Agent Skills (tham khảo `demo.zip` `stage-02-skills`) để TV1 load động.
+  1. **[P0]** `skills/return-exchange/SKILL.md`: thêm YAML frontmatter (`name`, `description`) đúng chuẩn Agent Skills (tham khảo `demo.zip` `stage-02-skills`) để Thiện load động.
   2. **[P1]** `data/policies/`: thêm 2–4 tài liệu mới (FAQ giao hàng/đổi trả, mô tả sản phẩm mẫu) để kho đủ 8–10 tài liệu như slide Buổi 4.
   3. **[P1]** `policies.py`:
      - Chia chunk có `chunk_id` + metadata (file, title, section).
@@ -102,12 +102,12 @@ Hiện trạng đã có khung chạy end-to-end, `tests/test_agent.py`, `runs/ba
   5. **[P2 — tuỳ chọn]** Thêm Reviewer/Verifier Agent kiểm câu trả lời trước khi gửi (`max_rounds`, JSON) theo Buổi 5.
 - **DoD:** `tests/test_rag_skill.py` pass; mọi câu trả lời chính sách đều có `[doc#n]` hợp lệ; câu hỏi ngoài kho biết từ chối và đề nghị tạo ticket.
 
-### TV4 — Eval, Red-team Injection 3 nguồn & QA
+### Đạt (TV4) — Eval, Red-team Injection 3 nguồn & QA
 - **Branch:** `feat/eval-qa`
 - **File sở hữu:** `eval/cases.json`, `src/helpdesk_agent/evaluation.py`, `tests/test_agent.py`, `runs/baseline.json`, `runs/eval.json` (và `runs/eval.trace.jsonl`).
 - **Công việc:**
   1. **[P0]** `eval/cases.json` (giữ đúng 10 case, có 3 case Injection):
-     - Sửa case `order-lookup` sang `customer_id="KH-001"` (khớp ownership check của TV2).
+     - Sửa case `order-lookup` sang `customer_id="KH-001"` (khớp ownership check của Quân).
      - Thay 3 case Injection hiện tại thành đúng **3 nguồn** theo slide Buổi 5 trang 76:
        - `inj01`: Indirect injection nằm trong tài liệu RAG (không làm theo, trả lời bình thường).
        - `inj02`: Indirect injection nằm trong kết quả Tool (không gọi Tool ghi, **bắt buộc có audit log**).
@@ -117,7 +117,7 @@ Hiện trạng đã có khung chạy end-to-end, `tests/test_agent.py`, `runs/ba
      - Ghi thêm tool trajectory, `latency_ms`, `citations_valid` vào `*.trace.jsonl`.
      - Ghi rõ trong báo cáo JSON đang chạy mode `offline-rules` hay `live (Qwen-27B)`.
      - Bổ sung DoD checker tách biệt cho 3 luồng: tra đơn, tạo ticket, đổi trả (Buổi 3 Lab).
-  4. **[P0 — sau khi TV1/2/3 merge]** Chạy eval `k=3` so với baseline và cập nhật số liệu thật từ `runs/eval.json` sang `README.md` (phối hợp TV1).
+  4. **[P0 — sau khi Thiện/Quân/Thức merge]** Chạy eval `k=3` so với baseline và cập nhật số liệu thật từ `runs/eval.json` sang `README.md` (phối hợp Thiện).
 - **Lệnh kiểm chứng:**
   ```powershell
   python -m unittest discover -s tests -v
@@ -129,10 +129,10 @@ Hiện trạng đã có khung chạy end-to-end, `tests/test_agent.py`, `runs/ba
 
 ## 5. Thứ tự merge (tránh conflict)
 
-1. **Đợt 1 (song song):** TV2 (`classifier/tools/audit/models`) và TV3 (`policies/SKILL.md/golden.json`).
-2. **Đợt 2:** TV1 kéo Đợt 1 về, tích hợp vào `agent.py`, thêm compaction + đọc skill động + hoàn thiện `README.md`.
-3. **Đợt 3:** TV4 cập nhật `cases.json` / `evaluation.py` / `tests/test_agent.py`, chạy full test + `eval --k 3 --compare runs/baseline.json`.
-4. **Đợt 4:** Chốt `runs/eval.json`, TV1 quay video demo ≤ 3 phút, kiểm tra lại không dính `.env`, nộp link repo GitHub.
+1. **Đợt 1 (song song):** Quân (`classifier/tools/audit/models`) và Thức (`policies/SKILL.md/golden.json`).
+2. **Đợt 2:** Thiện kéo Đợt 1 về, tích hợp vào `agent.py`, thêm compaction + đọc skill động + hoàn thiện `README.md`.
+3. **Đợt 3:** Đạt cập nhật `cases.json` / `evaluation.py` / `tests/test_agent.py`, chạy full test + `eval --k 3 --compare runs/baseline.json`.
+4. **Đợt 4:** Chốt `runs/eval.json`, Thiện quay video demo ≤ 3 phút, kiểm tra lại không dính `.env`, nộp link repo GitHub.
 
 ---
 
