@@ -144,8 +144,9 @@ def execution(events, configured=False):
     hashes = {e.get('result', {}).get('content_sha256') for e in successful}
     # A policy completion is prose, so it is not a classification fallback.
     classification_calls = [e for e in events if e['name'] == 'classify']
-    classification_fallback = any(not any(e.get('classification') == c.get('result') for e in successful)
-                                  for c in classification_calls if 'error' not in c) if configured else False
+    classification_fallback = any(c.get('result', {}).get('fallback') is True or not any(
+        e.get('classification') and e['classification']['intent'] == c.get('result', {}).get('intent')
+        for e in successful) for c in classification_calls if 'error' not in c) if configured else False
     fallback = int(classification_fallback) + (sum(sha256(text.encode()).hexdigest() not in hashes for text in policy_answers) if configured else 0)
     mode = ('live-api-failure' if errors and not successful else
             'mixed/fallback' if errors or fallback else

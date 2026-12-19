@@ -104,6 +104,7 @@ class HelpdeskAgent:
         self.memory = MemoryStore(runs_dir / "state" / "memory.json")
         self.policies = PolicyRetriever(project_dir / "data" / "policies")
         self.approvals = ApprovalStore(runs_dir / "approvals.json", self.tools, self.audit)
+        self.workflow = self.approvals.workflow
         self._lookup_accepts_customer = (
             "customer_id" in inspect.signature(self.tools.lookup_order).parameters
         )
@@ -193,7 +194,7 @@ class HelpdeskAgent:
         tool_calls.append(
             {
                 "tool": "lookup_order",
-                "args": {"order_id": order_id},
+                "args": {"order_id": order_id, "customer_id": customer_id},
                 "result": result,
             }
         )
@@ -424,9 +425,9 @@ class HelpdeskAgent:
             tool_calls.append(
                 {
                     "tool": "retrieve_policy",
-                    "args": {"query": truncate_text(message, 120)},
+                    "args": {"query": message},
                     "result": {
-                        "response": truncate_text(response, self.max_tool_output_chars),
+                        "response": response,
                         "citations_valid": valid,
                     },
                 }
@@ -464,9 +465,9 @@ class HelpdeskAgent:
                 tool_calls.append(
                     {
                         "tool": "retrieve_policy",
-                        "args": {"query": "exchange"},
+                        "args": {"query": "chính sách đổi trả"},
                         "result": {
-                            "response": truncate_text(policy_response, self.max_tool_output_chars),
+                            "response": policy_response,
                             "citations_valid": self.policies.citations_valid(policy_response),
                         },
                     }
@@ -490,8 +491,9 @@ class HelpdeskAgent:
                 tool_calls.append(
                     {
                         "tool": "request_approval",
-                        "args": {"order_id": order_id, "action": action},
-                        "result": {"status": "pending", "approval_id": interrupt.approval["approval_id"]},
+                        "args": {"order_id": order_id, "customer_id": customer_id, "action": action,
+                                 "reason": truncate_text(message, 300)},
+                        "result": {"interrupted": True, "approval": interrupt.approval},
                     }
                 )
                 response = f"{policy_response} " if policy_response else ""
@@ -520,7 +522,7 @@ class HelpdeskAgent:
             tool_calls.append(
                 {
                     "tool": "create_ticket",
-                    "args": {"customer_id": customer_id},
+                    "args": {"customer_id": customer_id, "message": message},
                     "result": result,
                 }
             )
