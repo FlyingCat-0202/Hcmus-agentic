@@ -59,6 +59,7 @@ class TraceLog:
             "message": redact(message),
             "status": result.get("status"),
             "response": redact(result.get("response", "")),
+            "citations_valid": result.get("citations_valid"),
             "intent": intent,
             "tool_calls": redact(tool_calls or []),
             "steps": steps if steps is not None else len(tool_calls or []),

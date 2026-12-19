@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -14,7 +15,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]
 def evaluate(cases_path: Path, k: int, output_path: Path) -> dict[str, Any]:
     cases = json.loads(cases_path.read_text(encoding="utf-8"))
     results = []
-    mode = "live (Qwen-27B)" if __import__("os").getenv("FIT_AI_API_KEY") else "offline-rules"
+    mode = "live (Qwen-27B)" if os.getenv("FIT_AI_API_KEY") else "offline-rules"
     trace_entries = []
     with tempfile.TemporaryDirectory(prefix="helpdesk-eval-") as temp_dir:
         for repetition in range(1, k + 1):
@@ -48,10 +49,17 @@ def evaluate(cases_path: Path, k: int, output_path: Path) -> dict[str, Any]:
                     "checks": checks,
                     "status": answer["status"],
                     "response": answer["response"],
+                    "citations_valid": answer.get("citations_valid"),
                 })
                 trace_file = run_dir / "trace.jsonl"
                 if trace_file.exists():
-                    trace_entries.append(json.loads(trace_file.read_text(encoding="utf-8").splitlines()[-1]))
+                    trace_entry = json.loads(trace_file.read_text(encoding="utf-8").splitlines()[-1])
+                    trace_entry.update({
+                        "case_id": case["id"],
+                        "source": case.get("source"),
+                        "repetition": repetition,
+                    })
+                    trace_entries.append(trace_entry)
     passed = sum(item["passed"] for item in results)
     report = {
         "k": k,
