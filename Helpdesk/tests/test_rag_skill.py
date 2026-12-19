@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from helpdesk_agent.policies import PolicyRetriever
 
@@ -52,6 +53,19 @@ class RagSkillTests(unittest.TestCase):
         self.assertFalse(
             self.retriever.citations_valid(wrong_answer, context_documents=context)
         )
+
+    def test_qwen_answer_with_unretrieved_citation_is_rejected(self):
+        context = self.retriever.retrieve("Chính sách đổi trả như thế nào?", limit=3)
+        unsupported_answer = "Chính sách thanh toán là COD [doc#2]."
+        with patch("helpdesk_agent.policies.QwenClient") as qwen_client:
+            qwen_client.return_value.configured = True
+            qwen_client.return_value.answer_policy.return_value = unsupported_answer
+            answer = self.retriever.answer(
+                "Chính sách đổi trả như thế nào?",
+                context_documents=context,
+            )
+        self.assertNotEqual(answer, unsupported_answer)
+        self.assertTrue(self.retriever.citations_valid(answer, context_documents=context))
 
 
 if __name__ == "__main__":

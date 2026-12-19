@@ -68,8 +68,9 @@ class HelpdeskAgent:
             stopped = self._guard_tool_call(calls, "retrieve_policy", message)
             if stopped:
                 return {"ok": False, "status": "error", "response": stopped}
-            response = self.policies.answer(message)
-            return {"ok": True, "status": "answered", "response": response, "citations_valid": self.policies.citations_valid(response), "steps": len(calls)}
+            policy_context = self.policies.retrieve(message)
+            response = self.policies.answer(message, context_documents=policy_context)
+            return {"ok": True, "status": "answered", "response": response, "citations_valid": self.policies.citations_valid(response, context_documents=policy_context), "steps": len(calls)}
         if parsed.intent in (Intent.RETURN_REQUEST, Intent.REFUND_REQUEST):
             order_id = parsed.order_id or self._remembered_order_id(customer_id)
             if not order_id:
@@ -86,8 +87,9 @@ class HelpdeskAgent:
                 stopped = self._guard_tool_call(calls, "retrieve_policy", "exchange")
                 if stopped:
                     return {"ok": False, "status": "error", "response": stopped}
-                policy_response = self.policies.answer("chính sách đổi trả")
-                if not self.policies.citations_valid(policy_response):
+                policy_context = self.policies.retrieve("chính sách đổi trả")
+                policy_response = self.policies.answer("chính sách đổi trả", context_documents=policy_context)
+                if not self.policies.citations_valid(policy_response, context_documents=policy_context):
                     return {"ok": False, "status": "error", "response": "Không tìm thấy chính sách đổi trả có nguồn; chưa tạo yêu cầu duyệt."}
             stopped = self._guard_tool_call(calls, "request_approval", f"{order_id}:{action}")
             if stopped:
@@ -97,7 +99,7 @@ class HelpdeskAgent:
             except ApprovalInterrupt as interrupt:
                 response = f"{policy_response} " if policy_response else ""
                 response += f"Yêu cầu {action} cho đơn {order_id} đã được chuyển chờ nhân viên duyệt ({interrupt.approval['approval_id']}). Chưa có thay đổi nào được ghi."
-                return {"ok": True, "status": "awaiting_approval", "response": response, "approval": interrupt.approval, "steps": len(calls), "citations_valid": self.policies.citations_valid(policy_response) if policy_response else None}
+                return {"ok": True, "status": "awaiting_approval", "response": response, "approval": interrupt.approval, "steps": len(calls), "citations_valid": self.policies.citations_valid(policy_response, context_documents=policy_context) if policy_response else None}
         if parsed.intent == Intent.CREATE_TICKET:
             stopped = self._guard_tool_call(calls, "create_ticket", message)
             if stopped:

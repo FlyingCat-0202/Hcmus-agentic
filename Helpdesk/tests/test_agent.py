@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from helpdesk_agent.agent import HelpdeskAgent
 from helpdesk_agent.classifier import ClassificationError, classify
@@ -67,6 +68,19 @@ class AgentTests(unittest.TestCase):
         result = self.agent.handle("Chính sách đổi trả như thế nào?", customer_id="KH-001", session_id="s1")
         self.assertTrue(result["citations_valid"])
         self.assertIn("[doc#", result["response"])
+
+    def test_policy_citation_status_uses_retrieved_context(self):
+        with patch.object(
+            self.agent.policies,
+            "answer",
+            return_value="Chính sách thanh toán là COD [doc#2].",
+        ):
+            result = self.agent.handle(
+                "Chính sách đổi trả như thế nào?",
+                customer_id="KH-001",
+                session_id="s1",
+            )
+        self.assertFalse(result["citations_valid"])
 
     def test_return_skill_cites_policy_before_requesting_approval(self):
         result = self.agent.handle("Tôi muốn đổi đơn BN-1002 vì giày rộng", customer_id="KH-001", session_id="s1")

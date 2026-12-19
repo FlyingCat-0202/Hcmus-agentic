@@ -116,14 +116,18 @@ class PolicyRetriever:
                 return []
         return unique_docs
 
-    def answer(self, query: str) -> str:
-        docs = self.retrieve(query)
+    def answer(
+        self,
+        query: str,
+        context_documents: list[dict[str, Any]] | None = None,
+    ) -> str:
+        docs = context_documents if context_documents is not None else self.retrieve(query)
         if not docs:
             return "Mình chưa tìm thấy tài liệu chính sách phù hợp; mình có thể tạo ticket để nhân viên hỗ trợ."
         qwen = QwenClient()
         if qwen.configured:
             answer = qwen.answer_policy(query, docs)
-            if answer and self.citations_valid(answer):
+            if answer and self.citations_valid(answer, context_documents=docs):
                 return answer
         query_terms = self._terms(query)
         candidates: list[tuple[float, str, str]] = []
