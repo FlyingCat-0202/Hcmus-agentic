@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from helpdesk_agent.agent import HelpdeskAgent
 from helpdesk_agent.classifier import ClassificationError, classify
+from helpdesk_agent.llm import QwenClient
 from helpdesk_agent.policies import PolicyRetriever
 from helpdesk_agent.tools import ToolError
 
@@ -45,6 +46,20 @@ class AgentTests(unittest.TestCase):
         facts = self.agent.memory.facts("KH-001")
         self.assertTrue(all(item["source"] and item["date"] for item in facts))
         self.assertIn("session:s1", facts[0]["source"])
+
+    @patch.object(QwenClient, "configured", new_callable=unittest.mock.PropertyMock, return_value=True)
+    @patch.object(QwenClient, "classify", return_value='{"intent":"not_a_real_intent"}')
+    def test_live_schema_failure_returns_error_without_tool_calls(self, classify_mock, _configured):
+        result = self.agent.handle("Hoàn tiền đơn BN-1001", customer_id="KH-001", session_id="s1")
+        self.assertEqual(classify_mock.call_count, 3)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "error")
+        self.assertIn("3 attempts", result["response"])
+        trace = json.loads((self.runs / "trace.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(trace["tool_calls"], [])
+        self.assertFalse(self.agent.approvals.list_pending())
+        self.assertFalse((self.runs / "tickets.jsonl").exists())
+        self.assertFalse((self.runs / "transactions.jsonl").exists())
 
     def test_refund_is_not_written_until_approved_and_rejection_writes_nothing(self):
         response = self.agent.handle("Hoàn tiền đơn BN-1001", customer_id="KH-001", session_id="s1")
