@@ -39,6 +39,20 @@ class RagSkillTests(unittest.TestCase):
         self.assertIn("ticket", answer.casefold())
         self.assertFalse(self.retriever.citations_valid(answer))
 
+    def test_out_of_domain_query_abstains_without_specific_keywords(self):
+        query = "Chính sách bảo hành pin laptop của hãng ACME?"
+        docs = self.retriever.retrieve(query, limit=3)
+        self.assertEqual(docs, [])
+        answer = self.retriever.answer(query)
+        self.assertIn("ticket", answer.casefold())
+
+    def test_citation_must_belong_to_retrieved_context(self):
+        context = self.retriever.retrieve("Chính sách đổi trả như thế nào?", limit=3)
+        wrong_answer = "Chính sách thanh toán là COD [doc#2]."
+        self.assertFalse(
+            self.retriever.citations_valid(wrong_answer, context_documents=context)
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

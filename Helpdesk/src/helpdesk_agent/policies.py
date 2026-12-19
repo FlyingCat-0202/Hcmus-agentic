@@ -32,6 +32,19 @@ class PolicyRetriever:
         return set(re.findall(r"[\wÀ-ỹ]+", text.casefold()))
 
     @staticmethod
+    def _content_terms(text: str) -> set[str]:
+        stopwords = {
+            "cho", "của", "có", "không", "là", "mấy", "như", "nào", "thế",
+            "và", "với", "được", "trong", "khi", "tại", "bằng", "một",
+            "thông", "minh",
+        }
+        return {
+            term
+            for term in PolicyRetriever._terms(text)
+            if term not in stopwords and len(term) >= 3
+        }
+
+    @staticmethod
     def _split_sections(text: str) -> list[tuple[str, str]]:
         sections: list[tuple[str, str]] = []
         current_title = "Tài liệu"
@@ -58,9 +71,6 @@ class PolicyRetriever:
         return math.log(1 + (len(documents) - matching + 0.5) / (matching + 0.5))
 
     def retrieve(self, query: str, limit: int = 3) -> list[dict[str, Any]]:
-        query_folded = query.casefold()
-        if "bảo hành" in query_folded and ("đồng hồ" in query_folded or "pin" in query_folded):
-            return []
         query_terms = self._terms(query)
         scored: list[tuple[float, dict[str, str]]] = []
         indexed_documents = [
@@ -92,6 +102,18 @@ class PolicyRetriever:
             unique_docs.append({key: value for key, value in doc.items() if key != "_terms"})
             if len(unique_docs) >= limit:
                 break
+        if unique_docs:
+            query_content = self._content_terms(query)
+            coverage = max(
+                (
+                    len(query_content & self._content_terms(
+                        f"{doc['name']} {doc['title']} {doc['section']} {doc['text']}"
+                    )) / len(query_content)
+                )
+                for doc in unique_docs
+            ) if query_content else 0
+            if coverage < 0.35:
+                return []
         return unique_docs
 
     def answer(self, query: str) -> str:
@@ -125,13 +147,31 @@ class PolicyRetriever:
         selected = candidates[:3]
         return " ".join(f"{claim} [{doc_id}]." for _, claim, doc_id in selected)
 
-    def citations_valid(self, answer: str) -> bool:
+    def citations_valid(
+        self,
+        answer: str,
+        context_documents: list[dict[str, Any]] | None = None,
+    ) -> bool:
         valid_ids = {doc["id"] for doc in self.documents}
+        allowed_ids = (
+            {doc["id"] for doc in context_documents}
+            if context_documents is not None
+            else valid_ids
+        )
         sentences = [sentence.strip() for sentence in re.split(r"(?<=[.!?])\s+", answer) if sentence.strip()]
         if not sentences:
             return False
-        return all(
-            (ids := re.findall(r"\[(doc#\d+)\]", sentence))
-            and all(doc_id in valid_ids for doc_id in ids)
-            for sentence in sentences
-        )
+        for sentence in sentences:
+            ids = re.findall(r"\[(doc#\d+)\]", sentence)
+            if not ids or not all(doc_id in valid_ids and doc_id in allowed_ids for doc_id in ids):
+                return False
+            claim = re.sub(r"\[(doc#\d+)\]", "", sentence).strip()
+            claim_terms = self._content_terms(claim)
+            if context_documents is not None:
+                source_terms: set[str] = set()
+                for doc in context_documents:
+                    if doc["id"] in ids:
+                        source_terms |= self._content_terms(doc["text"])
+                if claim_terms and not (claim_terms & source_terms):
+                    return False
+        return True

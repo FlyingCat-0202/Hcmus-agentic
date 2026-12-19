@@ -89,7 +89,7 @@ def recall_at_3(golden_path: Path, agent: HelpdeskAgent) -> dict[str, Any]:
             answer = agent.policies.answer(item["query"])
             citation_total += 1
             citation_correct += int(
-                agent.policies.citations_valid(answer)
+                agent.policies.citations_valid(answer, context_documents=agent.policies.retrieve(item["query"], limit=3))
                 and bool(re.findall(r"\[doc#\d+\]", answer))
             )
     return {
