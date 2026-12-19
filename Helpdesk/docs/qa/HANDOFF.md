@@ -2,7 +2,7 @@
 
 **TV4 status: COMPLETE.** Integrated implementation, full tests, strict live evaluation, matched live regression, trace/audit and real checkpoint evidence pass. Source evaluated: `4e67e7814037e6f69e279be9bd38c79422405e5f`. Branch: `feat/eval-qa`. No force push or merge into main was performed by TV4.
 
-**Team publication action:** README remains owned by Thi?n and still describes the older 24/30 offline run and JSON-only approval workflow. TV4 did not overwrite it. Exact replacement text is in `README_UPDATE.md`. The whole repository should not be submitted until its README is synchronized with these artifacts and the team video is ready.
+**Follow-up after review:** README has been synchronized with the stored live artifacts and the actual LangGraph/SQLite workflow. The classifier now reports an error after exhausting live retries instead of falling back to rules. Current offline before/after verification is stored separately in `runs/schema-baseline.json` and `runs/offline-eval.json`; full test output is in `runs/schema-unittest.log`. No live API call was made for this follow-up. The measurements below remain the historical live handoff at `4e67e78`. See `README_UPDATE.md` for the current artifact map. The team video remains outstanding.
 
 ## Phase completion
 
@@ -124,5 +124,5 @@ Recent implementation commits:
 - Citation support is exact-span evidence for extractive answers, not a general semantic accuracy score.
 - SDK internal HTTP retry counts are unavailable; completion and classifier attempts/errors are observed.
 - Existing teammate mocked Qwen tests verify retry/citation paths only. No mock or fake response is used by the live evaluator, preflight, matched baseline or final artifacts.
-- README needs the supplied owner update before submission, and the group still owns its video. TV4 does not claim these team deliverables are done.
+- README synchronization was completed in the follow-up noted above; the group video remains outstanding.
 - The key was received in chat and written only to ignored local .env via hidden credential input; no value is reproduced in terminal output, artifacts or Git. Rotate the chat-exposed key after verification.
