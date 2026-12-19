@@ -2,7 +2,7 @@
 
 **TV4 status: COMPLETE.** Integrated implementation, full tests, strict live evaluation, matched live regression, trace/audit and real checkpoint evidence pass. Source evaluated: `4e67e7814037e6f69e279be9bd38c79422405e5f`. Branch: `feat/eval-qa`. No force push or merge into main was performed by TV4.
 
-**Follow-up after review:** README has been synchronized with the stored live artifacts and the actual LangGraph/SQLite workflow. The classifier now reports an error after exhausting live retries instead of falling back to rules. Current offline before/after verification is stored separately in `runs/schema-baseline.json` and `runs/offline-eval.json`; full test output is in `runs/schema-unittest.log`. No live API call was made for this follow-up. The measurements below remain the historical live handoff at `4e67e78`. See `README_UPDATE.md` for the current artifact map. The team video remains outstanding.
+**Follow-up after review:** README has been synchronized with the stored live artifacts and the actual LangGraph/SQLite workflow. The classifier now reports an error after exhausting live retries instead of falling back to rules. Current offline before/after verification is stored separately in `runs/schema-baseline.json` and `runs/offline-eval.json`; full test output is in `runs/schema-unittest.log`. No live API call was made for this follow-up. The measurements below remain the historical live handoff at `4e67e78`. See `README_UPDATE.md` for the current artifact map. The follow-up also includes the 150-second offline CLI replay at docs/demo/helpdesk-demo.mp4 and its real transcript in runs/demo-evidence/.
 
 ## Phase completion
 
@@ -124,5 +124,5 @@ Recent implementation commits:
 - Citation support is exact-span evidence for extractive answers, not a general semantic accuracy score.
 - SDK internal HTTP retry counts are unavailable; completion and classifier attempts/errors are observed.
 - Existing teammate mocked Qwen tests verify retry/citation paths only. No mock or fake response is used by the live evaluator, preflight, matched baseline or final artifacts.
-- README synchronization was completed in the follow-up noted above; the group video remains outstanding.
+- README synchronization was completed in the follow-up noted above; the offline CLI demo video and transcript are now included.
 - The key was received in chat and written only to ignored local .env via hidden credential input; no value is reproduced in terminal output, artifacts or Git. Rotate the chat-exposed key after verification.

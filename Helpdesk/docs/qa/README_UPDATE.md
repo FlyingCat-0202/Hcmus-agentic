@@ -12,4 +12,4 @@ The runtime now reports a classification error after the initial model call and 
 
 The README describes the actual LangGraph StateGraph, interrupt/resume and SQLite saver. It also lists all 8 policy/FAQ documents, the correct demo customer, and separate commands/output names for offline and live evaluation.
 
-No live API call was made for this follow-up. The original live artifacts are preserved and explicitly attributed to their evaluated source commit. The group video remains outstanding.
+No live API call was made for this follow-up. The original live artifacts are preserved and explicitly attributed to their evaluated source commit. The 150-second offline CLI replay and its real transcript are now included at docs/demo/ and runs/demo-evidence/.

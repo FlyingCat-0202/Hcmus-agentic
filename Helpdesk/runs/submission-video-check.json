@@ -1,0 +1,9 @@
+{
+  "duration_seconds": 150.0,
+  "fps": 24.0,
+  "decoded_without_errors": true,
+  "audio": false,
+  "source_commit": "ac8569b9cedf02456aefe5ee3e99d95877957dfb",
+  "format": "H.264 MP4",
+  "checks": "All documentation links and evidence JSON/JSONL validated"
+}

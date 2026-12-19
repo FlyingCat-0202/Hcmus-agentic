@@ -76,7 +76,7 @@ def capture(output):
         text = "# Demo CLI transcript\n\nMode: offline-rules. Real subprocesses; no mocked responses.\n\n"
         for entry in entries:
             text += f"## {entry['scene']}\n\n```text\n{entry['command']}\n```\n\n```json\n{json.dumps(entry['result'], ensure_ascii=False, indent=2)}\n```\n\n"
-        (output / "transcript.md").write_text(text, encoding="utf-8")
+        (output / "transcript.md").write_text(text.rstrip() + "\n", encoding="utf-8")
         print(json.dumps({"checks_passed": len(checks), "checks_total": len(checks), "output": str(output)}, ensure_ascii=False))
 
 

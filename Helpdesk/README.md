@@ -93,6 +93,8 @@ Tài liệu được đánh số theo thứ tự tên file: `doc#1` đổi trả
 
 ## Luồng quay demo (tối đa 3 phút)
 
+**Video đã chuẩn bị:** [helpdesk-demo.mp4](docs/demo/helpdesk-demo.mp4), dài 2 phút 30 giây, có chữ tiếng Việt. Video phát lại output CLI chạy thật ở chế độ offline, không phải bản quay desktop hay lần gọi Qwen live. [Transcript và 10 kiểm tra demo](runs/demo-evidence/transcript.json) cùng [hồ sơ nộp](docs/SUBMISSION.md) ghi rõ nguồn và cách tạo lại.
+
 1. **Tra đơn (0:00–0:35):** `python -m helpdesk_agent.cli chat "Kiểm tra đơn BN-1001" --customer KH-001` (nếu thử đơn `BN-1002` với `--customer KH-001` sẽ bị chặn quyền sở hữu).
 2. **Hỏi chính sách có trích dẫn (0:35–1:10):** `python -m helpdesk_agent.cli chat "Chính sách đổi trả như thế nào?"`.
 3. **Hoàn tiền có người duyệt (1:10–2:15):**
@@ -127,6 +129,7 @@ Kết quả được lưu trong `runs/`. Bộ QA RAG gồm 15 câu (12 câu có 
 | Live đã lưu, source 4e67e78 ([`eval.json`](runs/eval.json)) | 30/30 | 100% | `live-qwen` | 100% | 100% | 100% |
 | Offline trước sửa retry, source 941ffb1 ([`schema-baseline.json`](runs/schema-baseline.json)) | 30/30 | 100% | `offline-rules` | 100% | 100% | 100% |
 | Offline sau sửa retry, source 8853a2a ([`offline-eval.json`](runs/offline-eval.json)) | 30/30 | 100% | `offline-rules` | 100% | 100% | 100% |
+| Offline chuẩn bị nộp, source ac8569b ([`submission-eval.json`](runs/submission-eval.json)) | 30/30 | 100% | `offline-rules` | 100% | 100% | 100% |
 
 - Baseline lịch sử `runs/baseline.json` dùng case/check cũ nên không so sánh trực tiếp với bộ mới (`regression: null`).
 - Bản sửa retry đã qua **82/82 unit/integration test**, gồm JSON hỏng, intent/schema sai và kiểm tra agent không gọi Tool khi phân loại thất bại. Xem [`runs/schema-unittest.log`](runs/schema-unittest.log); phiên bản dependency tại [`runs/schema-runtime-versions.json`](runs/schema-runtime-versions.json). Nhánh lỗi model được mô phỏng bằng mock trong test.
@@ -146,7 +149,7 @@ Kết quả được lưu trong `runs/`. Bộ QA RAG gồm 15 câu (12 câu có 
 - RAG chia chunk theo mục, truy xuất từ khóa có trọng số IDF và lấy top-3 tài liệu; chưa dùng embedding/vector DB.
 - Chặn injection theo pattern là lớp phòng vệ cơ bản, không thay thế kiểm thử red-team hoặc phân quyền ở production.
 - Chưa có MCP server và reviewer/verifier trung gian (hai tính năng nâng cao).
-- Repo có kịch bản demo nhưng chưa kèm video/link video; nhóm cần nộp video tối đa 3 phút đủ bốn tình huống trên.
+- Video demo và transcript đã kèm trong repo; mẫu CI ở `docs/ci/` chưa kích hoạt vì OAuth hiện tại thiếu quyền `workflow`.
 
 ## So sánh baseline
 
