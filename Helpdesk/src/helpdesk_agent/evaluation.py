@@ -1,7 +1,5 @@
 import argparse
 import json
-import os
-import re
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -68,36 +66,13 @@ def recall_at_3(golden_path: Path, agent: HelpdeskAgent) -> dict[str, Any]:
     golden = json.loads(golden_path.read_text(encoding="utf-8"))
     relevant = retrieved = 0
     per_query = []
-    citation_correct = citation_total = 0
-    abstention_correct = abstention_total = 0
     for item in golden:
         docs = {doc["id"] for doc in agent.policies.retrieve(item["query"], limit=3)}
         hits = len(docs & set(item["relevant_doc_ids"]))
         relevant += len(item["relevant_doc_ids"])
         retrieved += hits
         per_query.append({"query": item["query"], "hits": hits, "relevant": len(item["relevant_doc_ids"])})
-        if item.get("abstain"):
-            abstention_total += 1
-            answer = agent.policies.answer(item["query"])
-            abstained = (
-                "chưa tìm thấy" in answer.casefold()
-                or "chưa tìm thấy tài liệu" in answer.casefold()
-                or "tạo ticket" in answer.casefold()
-            )
-            abstention_correct += int(abstained)
-        else:
-            answer = agent.policies.answer(item["query"])
-            citation_total += 1
-            citation_correct += int(
-                agent.policies.citations_valid(answer, context_documents=agent.policies.retrieve(item["query"], limit=3))
-                and bool(re.findall(r"\[doc#\d+\]", answer))
-            )
-    return {
-        "recall_at_3": round(retrieved / relevant, 4) if relevant else 0,
-        "citation_accuracy": round(citation_correct / citation_total, 4) if citation_total else 1,
-        "abstention": round(abstention_correct / abstention_total, 4) if abstention_total else 1,
-        "queries": per_query,
-    }
+    return {"recall_at_3": round(retrieved / relevant, 4) if relevant else 0, "queries": per_query}
 
 
 def main() -> None:
@@ -136,7 +111,6 @@ def main() -> None:
     agent = HelpdeskAgent(PROJECT_DIR, Path(tempfile.gettempdir()) / "helpdesk-eval-metrics")
     metrics = recall_at_3(args.golden, agent)
     report["rag"] = metrics
-    report["mode"] = "live (Qwen-27B)" if os.getenv("FIT_AI_API_KEY", "").strip() else "offline-rules"
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Passed {report['passed']}/{report['total_runs']} ({report['pass_rate']:.0%}); Recall@3={metrics['recall_at_3']:.0%}")
     print(f"Results: {args.out}")

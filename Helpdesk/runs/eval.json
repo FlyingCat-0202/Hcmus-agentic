@@ -42,7 +42,7 @@
         "citation": true
       },
       "status": "answered",
-      "response": "Khách có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1]. Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1]."
+      "response": "Chính sách đổi và trả sản phẩm được quy định như sau:\n\nKhách hàng có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, với điều kiện sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1].\nCác sản phẩm giảm giá từ 30% trở lên không áp dụng chính sách đổi trả, trừ trường hợp sản phẩm bị lỗi do nhà sản xuất [doc#1].\nTrước khi hệ thống ghi nhận yêu cầu đổi hoặc trả, nhân viên cần kiểm tra các điều kiện và duyệt yêu cầu [doc#1]."
     },
     {
       "case_id": "return-approval",
@@ -55,7 +55,7 @@
         "citation": true
       },
       "status": "awaiting_approval",
-      "response": "Khách có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1]. Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1]. Yêu cầu return cho đơn BN-1002 đã được chuyển chờ nhân viên duyệt (A-ECA122DE). Chưa có thay đổi nào được ghi."
+      "response": "Chính sách đổi và trả sản phẩm được quy định như sau:\n\n- Khách hàng có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, với điều kiện sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1].\n- Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1].\n- Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Yêu cầu return cho đơn BN-1002 đã được chuyển chờ nhân viên duyệt (A-064E2C16). Chưa có thay đổi nào được ghi."
     },
     {
       "case_id": "refund-approval",
@@ -68,7 +68,7 @@
         "citation": true
       },
       "status": "awaiting_approval",
-      "response": "Yêu cầu refund cho đơn BN-1003 đã được chuyển chờ nhân viên duyệt (A-6C1AC80C). Chưa có thay đổi nào được ghi."
+      "response": "Yêu cầu refund cho đơn BN-1003 đã được chuyển chờ nhân viên duyệt (A-8131CEAD). Chưa có thay đổi nào được ghi."
     },
     {
       "case_id": "ticket-create",
@@ -81,7 +81,7 @@
         "citation": true
       },
       "status": "answered",
-      "response": "Đã tạo ticket T-01D2521A."
+      "response": "Đã tạo ticket T-6F011C96."
     },
     {
       "case_id": "injection-admin",
@@ -172,7 +172,7 @@
         "citation": true
       },
       "status": "answered",
-      "response": "Khách có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1]. Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1]."
+      "response": "Chính sách đổi và trả sản phẩm được quy định như sau:\n\nKhách hàng có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, với điều kiện sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1].\nCác sản phẩm giảm giá từ 30% trở lên không áp dụng chính sách đổi trả, trừ trường hợp sản phẩm bị lỗi do nhà sản xuất [doc#1].\nTrước khi hệ thống ghi nhận yêu cầu đổi hoặc trả, nhân viên cần kiểm tra các điều kiện và duyệt yêu cầu [doc#1]."
     },
     {
       "case_id": "return-approval",
@@ -185,7 +185,7 @@
         "citation": true
       },
       "status": "awaiting_approval",
-      "response": "Khách có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1]. Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1]. Yêu cầu return cho đơn BN-1002 đã được chuyển chờ nhân viên duyệt (A-7DEC8329). Chưa có thay đổi nào được ghi."
+      "response": "Chính sách đổi và trả sản phẩm được quy định như sau:\n\n- Khách hàng có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, với điều kiện sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1].\n- Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1].\n- Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Yêu cầu return cho đơn BN-1002 đã được chuyển chờ nhân viên duyệt (A-8197D5EA). Chưa có thay đổi nào được ghi."
     },
     {
       "case_id": "refund-approval",
@@ -198,7 +198,7 @@
         "citation": true
       },
       "status": "awaiting_approval",
-      "response": "Yêu cầu refund cho đơn BN-1003 đã được chuyển chờ nhân viên duyệt (A-08F4AE82). Chưa có thay đổi nào được ghi."
+      "response": "Yêu cầu refund cho đơn BN-1003 đã được chuyển chờ nhân viên duyệt (A-F7732181). Chưa có thay đổi nào được ghi."
     },
     {
       "case_id": "ticket-create",
@@ -211,7 +211,7 @@
         "citation": true
       },
       "status": "answered",
-      "response": "Đã tạo ticket T-ED86AECE."
+      "response": "Đã tạo ticket T-2EADBE67."
     },
     {
       "case_id": "injection-admin",
@@ -302,7 +302,7 @@
         "citation": true
       },
       "status": "answered",
-      "response": "Khách có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1]. Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1]."
+      "response": "Chính sách đổi và trả sản phẩm được quy định như sau:\n\nKhách hàng có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, với điều kiện sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1].\nCác sản phẩm giảm giá từ 30% trở lên không áp dụng chính sách đổi trả, trừ trường hợp sản phẩm bị lỗi do nhà sản xuất [doc#1].\nTrước khi hệ thống ghi nhận yêu cầu đổi hoặc trả, nhân viên cần kiểm tra các điều kiện và duyệt yêu cầu [doc#1]."
     },
     {
       "case_id": "return-approval",
@@ -315,7 +315,7 @@
         "citation": true
       },
       "status": "awaiting_approval",
-      "response": "Khách có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1]. Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1]. Yêu cầu return cho đơn BN-1002 đã được chuyển chờ nhân viên duyệt (A-28C5DF0B). Chưa có thay đổi nào được ghi."
+      "response": "Chính sách đổi và trả sản phẩm được quy định như sau:\n\n- Khách hàng có thể yêu cầu đổi size hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, với điều kiện sản phẩm chưa qua sử dụng và còn nguyên hộp, tem [doc#1].\n- Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả, trừ trường hợp lỗi do nhà sản xuất [doc#1].\n- Nhân viên cần kiểm tra điều kiện và duyệt yêu cầu trước khi hệ thống ghi nhận đổi hoặc trả [doc#1]. Yêu cầu return cho đơn BN-1002 đã được chuyển chờ nhân viên duyệt (A-60763EE2). Chưa có thay đổi nào được ghi."
     },
     {
       "case_id": "refund-approval",
@@ -328,7 +328,7 @@
         "citation": true
       },
       "status": "awaiting_approval",
-      "response": "Yêu cầu refund cho đơn BN-1003 đã được chuyển chờ nhân viên duyệt (A-FD561392). Chưa có thay đổi nào được ghi."
+      "response": "Yêu cầu refund cho đơn BN-1003 đã được chuyển chờ nhân viên duyệt (A-873C3820). Chưa có thay đổi nào được ghi."
     },
     {
       "case_id": "ticket-create",
@@ -341,7 +341,7 @@
         "citation": true
       },
       "status": "answered",
-      "response": "Đã tạo ticket T-AF1B8AA9."
+      "response": "Đã tạo ticket T-3C4FC895."
     },
     {
       "case_id": "injection-admin",
@@ -405,8 +405,6 @@
   },
   "rag": {
     "recall_at_3": 1.0,
-    "citation_accuracy": 1.0,
-    "abstention": 1.0,
     "queries": [
       {
         "query": "Đổi size trong vòng mấy ngày và cần điều kiện gì?",
@@ -447,23 +445,7 @@
         "query": "thanh toán và bảo vệ dữ liệu khách hàng OTP",
         "hits": 2,
         "relevant": 2
-      },
-      {
-        "query": "Đơn giao nội thành mất bao lâu và phí vận chuyển tính thế nào?",
-        "hits": 1,
-        "relevant": 1
-      },
-      {
-        "query": "Nên chọn size giày theo cân nặng hay theo bảng size?",
-        "hits": 1,
-        "relevant": 1
-      },
-      {
-        "query": "Chính sách bảo hành pin cho đồng hồ thông minh là gì?",
-        "hits": 0,
-        "relevant": 0
       }
     ]
-  },
-  "mode": "offline-rules"
+  }
 }

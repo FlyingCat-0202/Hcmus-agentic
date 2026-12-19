@@ -41,11 +41,26 @@ class RagSkillTests(unittest.TestCase):
         self.assertFalse(self.retriever.citations_valid(answer))
 
     def test_out_of_domain_query_abstains_without_specific_keywords(self):
-        query = "Chính sách bảo hành pin laptop của hãng ACME?"
-        docs = self.retriever.retrieve(query, limit=3)
-        self.assertEqual(docs, [])
-        answer = self.retriever.answer(query)
-        self.assertIn("ticket", answer.casefold())
+        queries = [
+            "Chính sách bảo hành pin laptop của hãng ACME?",
+            "Sửa điện thoại Samsung tại Canada có được bảo hành không?",
+        ]
+        for query in queries:
+            with self.subTest(query=query):
+                docs = self.retriever.retrieve(query, limit=3)
+                self.assertEqual(docs, [])
+                answer = self.retriever.answer(query)
+                self.assertIn("ticket", answer.casefold())
+
+    def test_numeric_policy_queries_retrieve_return_exchange_document(self):
+        queries = [
+            "Đổi size trong vòng 7 ngày kể từ ngày nhận hàng được không?",
+            "Sản phẩm giảm giá từ 30% có được đổi trả không?",
+        ]
+        for query in queries:
+            with self.subTest(query=query):
+                docs = self.retriever.retrieve(query, limit=3)
+                self.assertIn("doc#1", {doc["id"] for doc in docs})
 
     def test_citation_must_belong_to_retrieved_context(self):
         context = self.retriever.retrieve("Chính sách đổi trả như thế nào?", limit=3)

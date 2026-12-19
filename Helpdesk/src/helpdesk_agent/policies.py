@@ -1,5 +1,6 @@
-import re
+from collections import Counter
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -26,22 +27,39 @@ class PolicyRetriever:
                     "section": section,
                     "chunk_id": f"doc#{index}:chunk-{chunk_index}",
                 })
+        self._term_frequencies: list[Counter[str]] = []
+        self._document_frequencies: Counter[str] = Counter()
+        for doc in self.documents:
+            text = f"{doc['name']} {doc['title']} {doc['section']} {doc['text']}"
+            frequencies = Counter(self._tokens(text))
+            self._term_frequencies.append(frequencies)
+            self._document_frequencies.update(frequencies.keys())
+
+        document_count = len(self.documents)
+        self._inverse_document_frequencies = {
+            term: math.log(1 + (document_count - frequency + 0.5) / (frequency + 0.5))
+            for term, frequency in self._document_frequencies.items()
+        }
+
+    @staticmethod
+    def _tokens(text: str) -> list[str]:
+        return re.findall(r"[\wÀ-ỹ]+", text.casefold())
 
     @staticmethod
     def _terms(text: str) -> set[str]:
-        return set(re.findall(r"[\wÀ-ỹ]+", text.casefold()))
+        return set(PolicyRetriever._tokens(text))
 
     @staticmethod
     def _content_terms(text: str) -> set[str]:
         stopwords = {
             "cho", "của", "có", "không", "là", "mấy", "như", "nào", "thế",
             "và", "với", "được", "trong", "khi", "tại", "bằng", "một",
-            "thông", "minh",
+            "thông", "minh", "bảo", "hành", "chính", "sách",
         }
         return {
             term
             for term in PolicyRetriever._terms(text)
-            if term not in stopwords and len(term) >= 3
+            if term not in stopwords and (len(term) >= 3 or term.isdigit())
         }
 
     @staticmethod
@@ -65,28 +83,15 @@ class PolicyRetriever:
             sections.append(("Tài liệu", text.strip()))
         return sections
 
-    @staticmethod
-    def _idf(documents: list[dict[str, str]], term: str) -> float:
-        matching = sum(term in document["_terms"] for document in documents)
-        return math.log(1 + (len(documents) - matching + 0.5) / (matching + 0.5))
-
     def retrieve(self, query: str, limit: int = 3) -> list[dict[str, Any]]:
         query_terms = self._terms(query)
         scored: list[tuple[float, dict[str, str]]] = []
-        indexed_documents = [
-            {**doc, "_terms": self._terms(
-                f"{doc['name']} {doc['title']} {doc['section']} {doc['text']}"
-            )}
-            for doc in self.documents
-        ]
-        for doc in indexed_documents:
-            terms = doc["_terms"]
-            score = 0.0
-            for term in query_terms:
-                if term not in terms:
-                    continue
-                frequency = len(re.findall(rf"\b{re.escape(term)}\b", f"{doc['name']} {doc['title']} {doc['section']} {doc['text']}".casefold()))
-                score += self._idf(indexed_documents, term) * (1 + frequency)
+        for doc, frequencies in zip(self.documents, self._term_frequencies):
+            score = sum(
+                self._inverse_document_frequencies[term] * (1 + frequencies[term])
+                for term in query_terms
+                if term in frequencies
+            )
             if doc["section"].casefold() in query.casefold():
                 score += 1.0
             if score:
@@ -105,11 +110,7 @@ class PolicyRetriever:
         if unique_docs:
             query_content = self._content_terms(query)
             coverage = max(
-                (
-                    len(query_content & self._content_terms(
-                        f"{doc['name']} {doc['title']} {doc['section']} {doc['text']}"
-                    )) / len(query_content)
-                )
+                len(query_content & self._content_terms(doc["text"])) / len(query_content)
                 for doc in unique_docs
             ) if query_content else 0
             if coverage < 0.35:
