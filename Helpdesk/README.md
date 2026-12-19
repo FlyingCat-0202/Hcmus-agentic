@@ -68,6 +68,8 @@ python -m helpdesk_agent.cli memory --customer KH-001 --session session-1
 
 Thay `approve` bằng `reject` để từ chối. Quyết định từ chối không ghi giao dịch. Dữ liệu khách hàng/đơn/sản phẩm đều giả lập; có 20 đơn, 10 sản phẩm và 6 tài liệu chính sách. Tồn kho và trạng thái đơn chỉ được lấy qua Tool, không nằm trong RAG.
 
+**Ranh giới xác thực:** `--customer` chỉ chọn dữ liệu giả lập cho demo local; đây không phải xác thực danh tính. Không expose CLI/agent cho nhiều người dùng hoặc production nếu chưa lấy `customer_id` từ principal đã xác thực.
+
 ## Mô hình Qwen
 
 Project hỗ trợ API tương thích OpenAI của FIT@HCMUS:
@@ -121,7 +123,7 @@ So sánh ghi nhận `regression: false`, không có case bị tụt. Chi tiết 
 
 ## Trace, kiểm soát và giới hạn
 
-- Mỗi lượt CLI được ghi vào `runs/trace.jsonl`; eval xuất trace riêng cạnh file kết quả. Mọi lần ghi ticket, yêu cầu/chốt duyệt, giao dịch giả lập, từ chối truy cập đơn khách khác và chặn Prompt Injection đều vào `runs/audit.jsonl`; trường thời gian audit là UTC. Số điện thoại/email được che trong log.
+- Mỗi lượt CLI được ghi vào `runs/trace.jsonl`; eval xuất trace riêng cạnh file kết quả. Mọi lần ghi ticket, yêu cầu/chốt duyệt, giao dịch giả lập, từ chối truy cập đơn khách khác và chặn Prompt Injection đều vào `runs/audit.jsonl`; trường thời gian audit là UTC. Email, số điện thoại, customer/session IDs và các giá trị credential được che trong trace/audit logs.
 - Từ chối duyệt chỉ ghi trạng thái quyết định/audit; không tạo giao dịch nghiệp vụ. Dữ liệu demo được giữ cục bộ.
 - Hoàn/đổi dừng ở interrupt, lưu pending approval để CLI tiếp tục sau đó; chỉ nhân viên qua lệnh `decide` mới ghi giao dịch giả lập.
 - Bộ nhớ fact có ngày và nguồn tool/session, phân tách theo `customer_id`.

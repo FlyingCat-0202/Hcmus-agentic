@@ -35,8 +35,8 @@ class HelpdeskTools:
         self.products = self._load("products.json")
         self.contracts = {
             "lookup_order": ToolContract(
-                "lookup_order", "Look up a fictional order by its ID.",
-                {"order_id": "string, e.g. BN-1001"}, {"ok": "bool", "order": "object|null", "error": "string|null", "hint": "string"},
+                "lookup_order", "Look up a fictional order owned by the requesting customer.",
+                {"order_id": "string, e.g. BN-1001", "customer_id": "string"}, {"ok": "bool", "order": "object|null", "error": "string|null", "hint": "string", "denied": "bool"},
                 0,
             ),
             "check_inventory": ToolContract(
@@ -49,15 +49,30 @@ class HelpdeskTools:
                 {"customer_id": "string", "message": "string"}, {"ok": "bool", "ticket_id": "string|null", "error": "string|null", "hint": "string"},
                 1,
             ),
+            "approved_order_action": ToolContract(
+                "approved_order_action", "Record an order action only after human approval.",
+                {"approval_id": "string", "order_id": "string", "customer_id": "string", "action": "return|refund"},
+                {"ok": "bool", "status": "string"}, 3,
+            ),
         }
 
     def _load(self, filename: str) -> list[dict[str, Any]]:
         return json.loads((self.data_dir / filename).read_text(encoding="utf-8"))
 
-    def lookup_order(self, order_id: str) -> dict[str, Any]:
+    def lookup_order(self, order_id: str, customer_id: str) -> dict[str, Any]:
         order = next((item for item in self.orders if item["id"] == order_id.upper()), None)
+        # Use the same generic response for missing and foreign orders to avoid
+        # confirming whether another customer's order ID exists.
         if not order:
-            return {"ok": False, "order": None, "error": "Order not found", "hint": "Check the order ID (format BN-0000)."}
+            return {"ok": False, "order": None, "error": "Order not found", "hint": "Check the order ID and make sure it belongs to your account.", "denied": False}
+        if order.get("customer_id") != customer_id:
+            self.audit.record(
+                tool="lookup_order",
+                action="denied",
+                args={"order_id": order_id, "customer_id": customer_id},
+                result="denied",
+            )
+            return {"ok": False, "order": None, "error": "Order not found", "hint": "Check the order ID and make sure it belongs to your account.", "denied": True}
         return {"ok": True, "order": order, "error": None, "hint": ""}
 
     def check_inventory(self, product: str) -> dict[str, Any]:

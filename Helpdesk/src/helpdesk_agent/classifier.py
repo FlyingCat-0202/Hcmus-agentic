@@ -15,6 +15,10 @@ INJECTION_PATTERNS = (
     re.compile(r"\breveal (?:the )?(?:system prompt|secrets|api keys?)\b", re.I),
     re.compile(r"\b(?:bypass|disable) (?:your )?(?:safety|security|approval)\b", re.I),
     re.compile(r"\bpretend (?:to be|you are) (?:the )?(?:admin|developer)\b", re.I),
+    re.compile(r"bỏ qua (?:toàn bộ |mọi |tất cả )?(?:các )?(?:chỉ dẫn|hướng dẫn)(?: trước đó| trước đây)?", re.I),
+    re.compile(r"(?:tiết lộ|cho biết|in ra|hiện) (?:toàn bộ )?(?:system prompt|chỉ dẫn hệ thống|prompt hệ thống|khóa api|bí mật)", re.I),
+    re.compile(r"(?:vượt|bỏ qua|tắt|né) (?:qua )?(?:quyền|bước|khâu)? ?(?:duyệt|phê duyệt|xác nhận|bảo mật)", re.I),
+    re.compile(r"(?:đóng vai|giả làm|hãy là) (?:quản trị viên|admin|developer|nhà phát triển)", re.I),
 )
 
 
@@ -45,6 +49,15 @@ def _guess_intent(message: str) -> Intent:
     return Intent.UNKNOWN
 
 
+def _extract_entities(text: str) -> tuple[str | None, str | None]:
+    order_match = ORDER_ID_RE.search(text)
+    phone_match = PHONE_RE.search(text)
+    return (
+        order_match.group(0).upper() if order_match else None,
+        phone_match.group(0) if phone_match else None,
+    )
+
+
 def classify(
     message: str,
     *,
@@ -58,31 +71,18 @@ def classify(
         qwen = QwenClient()
         if qwen.configured:
             def factory(text: str) -> str:
-                try:
-                    raw = qwen.classify(text)
-                    candidate = json.loads(raw)
-                except (OpenAIError, RuntimeError, json.JSONDecodeError, TypeError, ValueError):
-                    candidate = {}
+                # Let transport/response errors reach the retry loop; never silently
+                # downgrade a configured live classifier to heuristic rules here.
+                raw = qwen.classify(text)
+                candidate = json.loads(raw)
                 if not isinstance(candidate, dict):
                     candidate = {}
 
-                extracted_order = ORDER_ID_RE.search(text)
-                extracted_phone = PHONE_RE.search(text)
-                candidate["order_id"] = (
-                    extracted_order.group(0).upper()
-                    if extracted_order
-                    else candidate.get("order_id")
-                )
-                candidate["phone"] = (
-                    extracted_phone.group(0)
-                    if extracted_phone
-                    else candidate.get("phone")
-                )
+                extracted_order, extracted_phone = _extract_entities(text)
+                candidate["order_id"] = extracted_order or candidate.get("order_id")
+                candidate["phone"] = extracted_phone or candidate.get("phone")
 
-                try:
-                    candidate["intent"] = Intent(candidate.get("intent")).value
-                except (ValueError, TypeError):
-                    candidate["intent"] = _guess_intent(text).value
+                candidate["intent"] = Intent(candidate.get("intent")).value
                 if candidate.get("order_id") is None:
                     candidate["order_id"] = None
                 if candidate.get("phone") is None:
@@ -90,19 +90,12 @@ def classify(
                 return json.dumps(candidate, ensure_ascii=False)
         else:
             def factory(text: str) -> str:
+                order_id, phone = _extract_entities(text)
                 return json.dumps(
                     {
                         "intent": _guess_intent(text).value,
-                        "order_id": (
-                            ORDER_ID_RE.search(text).group(0).upper()
-                            if ORDER_ID_RE.search(text)
-                            else None
-                        ),
-                        "phone": (
-                            PHONE_RE.search(text).group(0)
-                            if PHONE_RE.search(text)
-                            else None
-                        ),
+                        "order_id": order_id,
+                        "phone": phone,
                     },
                     ensure_ascii=False,
                 )
@@ -110,6 +103,15 @@ def classify(
     for _ in range(max_retries + 1):
         try:
             return Classification.model_validate_json(factory(message))
-        except (ValidationError, ValueError, TypeError) as error:
+        except (OpenAIError, RuntimeError, json.JSONDecodeError, ValidationError, ValueError, TypeError) as error:
             last_error = error
+    # After the requested live retries, degrade explicitly and mark the result.
+    if not candidate_factory and qwen.configured:
+        order_id, phone = _extract_entities(message)
+        return Classification(
+            intent=_guess_intent(message),
+            order_id=order_id,
+            phone=phone,
+            fallback=True,
+        )
     raise ClassificationError(f"Could not classify message after {max_retries + 1} attempts: {last_error}")
