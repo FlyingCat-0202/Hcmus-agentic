@@ -17,8 +17,11 @@ def citation_checks(answer, events, required=True):
     policy_outputs = [e['result'] for e in events if e['name'] == 'answer' and isinstance(e.get('result'), str)]
     if policy_outputs:
         answer = policy_outputs[-1]
-    docs = {d.get('id', d.get('chunk_id')): d for e in events if e['name'] == 'retrieve'
-            for d in e.get('result', []) if isinstance(d, dict)}
+    supplied_contexts = [e['args']['context_documents'] for e in events if e['name'] == 'answer'
+                         and isinstance(e.get('args', {}).get('context_documents'), list)]
+    source_documents = supplied_contexts[-1] if supplied_contexts else [
+        d for e in events if e['name'] == 'retrieve' for d in e.get('result', []) if isinstance(d, dict)]
+    docs = {d.get('id', d.get('chunk_id')): d for d in source_documents}
     claims = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', answer) if s.strip()]
     rows = []
     for claim in claims:
