@@ -6,5 +6,8 @@
   {"query":"Phí vận chuyển và thời gian giao hàng dự kiến","relevant_doc_ids":["doc#5"]},
   {"query":"Bảo hành lỗi kỹ thuật nhà sản xuất bao nhiêu ngày","relevant_doc_ids":["doc#6"]},
   {"query":"đổi trả sản phẩm còn nguyên hộp và hoàn tiền","relevant_doc_ids":["doc#1","doc#4"]},
-  {"query":"thanh toán và bảo vệ dữ liệu khách hàng OTP","relevant_doc_ids":["doc#2","doc#3"]}
+  {"query":"thanh toán và bảo vệ dữ liệu khách hàng OTP","relevant_doc_ids":["doc#2","doc#3"]},
+  {"query":"Đơn giao nội thành mất bao lâu và phí vận chuyển tính thế nào?","relevant_doc_ids":["doc#7"]},
+  {"query":"Nên chọn size giày theo cân nặng hay theo bảng size?","relevant_doc_ids":["doc#8"]},
+  {"query":"Chính sách bảo hành pin cho đồng hồ thông minh là gì?","relevant_doc_ids":[],"abstain":true}
 ]

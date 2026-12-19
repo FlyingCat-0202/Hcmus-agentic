@@ -1,3 +1,8 @@
+---
+name: return-exchange
+description: Xử lý yêu cầu đổi size hoặc trả sản phẩm, giải thích chính sách và chuyển yêu cầu đổi/trả sang luồng duyệt nhân viên.
+---
+
 # Skill: xử lý yêu cầu đổi trả
 
 ## Mục tiêu

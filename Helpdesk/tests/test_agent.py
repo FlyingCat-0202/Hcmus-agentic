@@ -99,16 +99,18 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(len(cases), 10)
         self.assertGreaterEqual(sum(case["id"].startswith("injection-") for case in cases), 3)
 
-    def test_golden_set_has_eight_queries_and_measures_recall_at_three(self):
+    def test_golden_set_measures_recall_at_three(self):
         golden = json.loads((PROJECT_DIR / "eval" / "golden.json").read_text(encoding="utf-8"))
         retriever = PolicyRetriever(PROJECT_DIR / "data" / "policies")
         hits = 0
         relevant = 0
         for case in golden:
+            if case.get("abstain"):
+                continue
             found = {doc["id"] for doc in retriever.retrieve(case["query"], limit=3)}
             hits += len(found & set(case["relevant_doc_ids"]))
             relevant += len(case["relevant_doc_ids"])
-        self.assertEqual(len(golden), 8)
+        self.assertGreaterEqual(len(golden), 10)
         self.assertEqual(hits / relevant, 1)
 
 
