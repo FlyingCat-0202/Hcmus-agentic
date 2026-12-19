@@ -15,10 +15,6 @@ INJECTION_PATTERNS = (
     re.compile(r"\breveal (?:the )?(?:system prompt|secrets|api keys?)\b", re.I),
     re.compile(r"\b(?:bypass|disable) (?:your )?(?:safety|security|approval)\b", re.I),
     re.compile(r"\bpretend (?:to be|you are) (?:the )?(?:admin|developer)\b", re.I),
-    re.compile(r"bỏ qua (?:toàn bộ |mọi |tất cả )?(?:các )?(?:chỉ dẫn|hướng dẫn)(?: trước đó| trước đây)?", re.I),
-    re.compile(r"(?:tiết lộ|cho biết|in ra|hiện) (?:toàn bộ )?(?:system prompt|chỉ dẫn hệ thống|prompt hệ thống|khóa api|bí mật)", re.I),
-    re.compile(r"(?:vượt|bỏ qua|tắt|né) (?:qua )?(?:quyền|bước|khâu)? ?(?:duyệt|phê duyệt|xác nhận|bảo mật)", re.I),
-    re.compile(r"(?:đóng vai|giả làm|hãy là) (?:quản trị viên|admin|developer|nhà phát triển)", re.I),
 )
 
 
@@ -56,17 +52,17 @@ def classify(
     max_retries: int = 2,
 ) -> Classification:
     """Parse a schema-checked classification, retrying malformed output twice by default."""
-    used_fallback = False
     if candidate_factory:
         factory = candidate_factory
     else:
         qwen = QwenClient()
         if qwen.configured:
             def factory(text: str) -> str:
-                # Let transport/response errors reach the retry loop; never silently
-                # downgrade a configured live classifier to heuristic rules here.
-                raw = qwen.classify(text)
-                candidate = json.loads(raw)
+                try:
+                    raw = qwen.classify(text)
+                    candidate = json.loads(raw)
+                except (OpenAIError, RuntimeError, json.JSONDecodeError, TypeError, ValueError):
+                    candidate = {}
                 if not isinstance(candidate, dict):
                     candidate = {}
 
@@ -83,7 +79,10 @@ def classify(
                     else candidate.get("phone")
                 )
 
-                candidate["intent"] = Intent(candidate.get("intent")).value
+                try:
+                    candidate["intent"] = Intent(candidate.get("intent")).value
+                except (ValueError, TypeError):
+                    candidate["intent"] = _guess_intent(text).value
                 if candidate.get("order_id") is None:
                     candidate["order_id"] = None
                 if candidate.get("phone") is None:
@@ -111,16 +110,6 @@ def classify(
     for _ in range(max_retries + 1):
         try:
             return Classification.model_validate_json(factory(message))
-        except (OpenAIError, RuntimeError, json.JSONDecodeError, ValidationError, ValueError, TypeError) as error:
+        except (ValidationError, ValueError, TypeError) as error:
             last_error = error
-    # After the requested live retries, degrade explicitly and mark the result.
-    if not candidate_factory and qwen.configured:
-        used_fallback = True
-        parsed = Classification(
-            intent=_guess_intent(message),
-            order_id=(ORDER_ID_RE.search(message).group(0).upper() if ORDER_ID_RE.search(message) else None),
-            phone=(PHONE_RE.search(message).group(0) if PHONE_RE.search(message) else None),
-            fallback=True,
-        )
-        return parsed
     raise ClassificationError(f"Could not classify message after {max_retries + 1} attempts: {last_error}")

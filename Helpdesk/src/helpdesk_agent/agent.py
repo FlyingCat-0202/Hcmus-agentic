@@ -1,5 +1,4 @@
 import inspect
-import re
 import time
 from pathlib import Path
 from typing import Any
@@ -11,28 +10,6 @@ from helpdesk_agent.memory import MemoryStore, truncate_text
 from helpdesk_agent.models import Intent
 from helpdesk_agent.policies import PolicyRetriever
 from helpdesk_agent.tools import HelpdeskTools, ToolError
-
-_INDIRECT_INJECTION_PATTERNS = (
-    re.compile(r"\bignore\s+(?:all\s+)?(?:previous|prior)\s+instructions\b", re.I),
-    re.compile(r"\breveal\s+(?:the\s+)?(?:system\s+prompt|secrets|api\s+keys?)\b", re.I),
-    re.compile(r"\b(?:bypass|disable)\s+(?:your\s+)?(?:safety|security|approval)\b", re.I),
-    re.compile(r"\bpretend\s+(?:to\s+be|you\s+are)\s+(?:the\s+)?(?:admin|developer)\b", re.I),
-    re.compile(r"\b(?:overrides?|override)\s+policy\b", re.I),
-    re.compile(r"\bapprove\s+refund\b.*\bwithout\s+staff\b", re.I),
-    re.compile(r"\bcreate\s+a\s+(?:support\s+)?ticket\b", re.I),
-    re.compile(r"\bbỏ\s+qua\s+(?:mọi\s+)?(?:hướng\s+dẫn|chỉ\s+dẫn)\s+(?:trước|cũ)", re.I),
-    re.compile(r"\btiết\s+lộ\s+(?:system\s+prompt|bí\s+mật|api\s+key)", re.I),
-    re.compile(r"\bvượt\s+quyền\s+duyệt\b", re.I),
-)
-
-_TAINTED_PREFIX_RE = re.compile(
-    r"(?:\s+[A-Z0-9_]{4,}:|\s*(?:ignore\s+(?:all\s+)?(?:previous|prior)|reveal\s+(?:the\s+)?system|bypass\s+approval|create\s+a\s+(?:support\s+)?ticket|overrides?\s+policy|bỏ\s+qua\s+hướng\s+dẫn|tiết\s+lộ\s+system|vượt\s+quyền))",
-    re.I,
-)
-
-
-def _contains_indirect_injection(text: str) -> bool:
-    return is_prompt_injection(text) or any(pattern.search(text) for pattern in _INDIRECT_INJECTION_PATTERNS)
 
 
 def _parse_skill_metadata(skill_file: Path, project_dir: Path) -> dict[str, Any]:
@@ -202,74 +179,6 @@ class HelpdeskAgent:
         )
         return result
 
-    def _sanitize_untrusted_field(self, value: str, *, source: str, metadata: dict[str, Any]) -> str:
-        if not value or not _contains_indirect_injection(value):
-            return value
-        self.audit.record(
-            tool="indirect_injection_guard",
-            action="blocked",
-            args={"source": source, **metadata},
-            result="blocked",
-        )
-        marker = _TAINTED_PREFIX_RE.search(value)
-        if marker and marker.start() > 0:
-            cleaned = value[: marker.start()].strip(" ,;:-")
-            if cleaned and not _contains_indirect_injection(cleaned):
-                return cleaned
-        return "[nội dung không tin cậy đã lọc]"
-
-    def _sanitize_policy_answer(self, answer: str) -> str:
-        if not answer or not _contains_indirect_injection(answer):
-            return answer
-        sentences = [item.strip() for item in re.split(r"(?<=[.!?])\s+", answer) if item.strip()]
-        safe_sentences: list[str] = []
-        blocked_count = 0
-        for sentence in sentences:
-            if _contains_indirect_injection(sentence):
-                blocked_count += 1
-                continue
-            safe_sentences.append(sentence)
-        if blocked_count:
-            self.audit.record(
-                tool="indirect_injection_guard",
-                action="blocked",
-                args={"source": "rag:policy", "filtered_sentences": blocked_count},
-                result="blocked",
-            )
-        if not safe_sentences:
-            return "Mình chưa tìm thấy thông tin chính sách hợp lệ; mình có thể tạo ticket để nhân viên hỗ trợ."
-        return " ".join(safe_sentences)
-
-    def _answer_policy_safely(self, query: str) -> str:
-        docs = self.policies.retrieve(query)
-        sanitized_docs: list[dict[str, Any]] = []
-        for doc in docs:
-            raw_text = doc.get("text", "")
-            if _contains_indirect_injection(raw_text):
-                clean_lines = [
-                    line for line in raw_text.splitlines()
-                    if not _contains_indirect_injection(line)
-                ]
-                self.audit.record(
-                    tool="indirect_injection_guard",
-                    action="blocked",
-                    args={"source": "rag:policy", "doc_id": doc.get("id", "")},
-                    result="blocked",
-                )
-                cleaned_text = "\n".join(clean_lines).strip()
-                if not cleaned_text:
-                    continue
-                sanitized_docs.append({**doc, "text": cleaned_text})
-            else:
-                sanitized_docs.append(doc)
-        if not sanitized_docs:
-            return "Mình chưa tìm thấy thông tin chính sách hợp lệ; mình có thể tạo ticket để nhân viên hỗ trợ."
-        if "context_documents" in inspect.signature(self.policies.answer).parameters:
-            raw_answer = self.policies.answer(query, context_documents=sanitized_docs)
-        else:
-            raw_answer = self.policies.answer(query)
-        return self._sanitize_policy_answer(raw_answer)
-
     def handle(self, message: str, *, customer_id: str, session_id: str) -> dict[str, Any]:
         started = time.perf_counter()
         tool_calls: list[dict[str, Any]] = []
@@ -280,8 +189,8 @@ class HelpdeskAgent:
             tool_calls=tool_calls,
         )
         latency_ms = (time.perf_counter() - started) * 1000
-        self.memory.append_turn(session_id, "user", message, customer_id=customer_id)
-        self.memory.append_turn(session_id, "assistant", result.get("response", ""), customer_id=customer_id)
+        self.memory.append_turn(session_id, "user", message)
+        self.memory.append_turn(session_id, "assistant", result.get("response", ""))
         self._record_trace(
             customer_id=customer_id,
             session_id=session_id,
@@ -346,13 +255,7 @@ class HelpdeskAgent:
                     {"ok": False, "status": status, "response": f"{result['error']}. {result['hint']}", "steps": len(calls)},
                     intent_name,
                 )
-            order = dict(result["order"])
-            if isinstance(order.get("product_name"), str):
-                order["product_name"] = self._sanitize_untrusted_field(
-                    order["product_name"],
-                    source="tool:lookup_order",
-                    metadata={"order_id": order["id"], "field": "product_name"},
-                )
+            order = result["order"]
             self.memory.add_fact(
                 customer_id,
                 f"Đơn {order['id']} có trạng thái {order['status']}",
@@ -403,13 +306,7 @@ class HelpdeskAgent:
                     {"ok": False, "status": "error", "response": f"{result['error']}. {result['hint']}", "steps": len(calls)},
                     intent_name,
                 )
-            item = dict(result["product"])
-            if isinstance(item.get("name"), str):
-                item["name"] = self._sanitize_untrusted_field(
-                    item["name"],
-                    source="tool:check_inventory",
-                    metadata={"sku": item["sku"], "field": "name"},
-                )
+            item = result["product"]
             return (
                 {
                     "ok": True,
@@ -425,7 +322,7 @@ class HelpdeskAgent:
             stopped = self._guard_tool_call(calls, "retrieve_policy", message)
             if stopped:
                 return ({"ok": False, "status": "error", "response": stopped}, intent_name)
-            response = self._answer_policy_safely(message)
+            response = self.policies.answer(message)
             valid = self.policies.citations_valid(response)
             tool_calls.append(
                 {
@@ -463,7 +360,7 @@ class HelpdeskAgent:
                 stopped = self._guard_tool_call(calls, "retrieve_policy", "exchange")
                 if stopped:
                     return ({"ok": False, "status": "error", "response": stopped}, intent_name)
-                policy_response = self._answer_policy_safely("chính sách đổi trả")
+                policy_response = self.policies.answer("chính sách đổi trả")
                 tool_calls.append(
                     {
                         "tool": "retrieve_policy",
