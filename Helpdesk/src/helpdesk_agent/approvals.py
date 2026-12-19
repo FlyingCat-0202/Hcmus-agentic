@@ -127,25 +127,6 @@ class ApprovalStore:
                     result="denied",
                 )
                 return {"ok": False, "error": order_result["error"], "hint": order_result["hint"]}
-            order = order_result["order"]
-            if order.get("customer_id") and order["customer_id"] != approval["customer_id"]:
-                approval["status"] = "failed"
-                self._write(items)
-                self.audit.record(
-                    tool="approved_order_action",
-                    action="denied",
-                    args={
-                        "approval_id": approval_id,
-                        "order_id": approval["order_id"],
-                        "customer_id": approval["customer_id"],
-                    },
-                    result="denied",
-                )
-                return {
-                    "ok": False,
-                    "error": "Order does not belong to approval customer",
-                    "hint": "Verify customer ownership before approving this action.",
-                }
             transaction = {
                 "approval_id": approval_id,
                 "order_id": approval["order_id"],

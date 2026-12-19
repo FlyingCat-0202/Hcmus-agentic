@@ -63,7 +63,9 @@ class HelpdeskTools:
         order = next((item for item in self.orders if item["id"] == order_id.upper()), None)
         # Use the same generic response for missing and foreign orders to avoid
         # confirming whether another customer's order ID exists.
-        if not order or order.get("customer_id") != customer_id:
+        if not order:
+            return {"ok": False, "order": None, "error": "Order not found", "hint": "Check the order ID and make sure it belongs to your account.", "denied": False}
+        if order.get("customer_id") != customer_id:
             self.audit.record(
                 tool="lookup_order",
                 action="denied",

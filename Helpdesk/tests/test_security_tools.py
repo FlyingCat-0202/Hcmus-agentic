@@ -34,13 +34,22 @@ class SecurityToolsTests(unittest.TestCase):
                 self.assertTrue(is_prompt_injection(message))
 
     def test_order_lookup_rejects_another_customers_order(self):
+        missing = self.tools.lookup_order("BN-9999", "KH-001")
         foreign = self.tools.lookup_order("BN-1002", "KH-001")
         owned = self.tools.lookup_order("BN-1001", "KH-001")
+        self.assertFalse(missing["ok"])
+        self.assertFalse(missing["denied"])
+        self.assertEqual(missing["error"], "Order not found")
         self.assertFalse(foreign["ok"])
+        self.assertTrue(foreign["denied"])
         self.assertIsNone(foreign["order"])
         self.assertEqual(foreign["error"], "Order not found")
         self.assertTrue(owned["ok"])
         self.assertEqual(owned["order"]["customer_id"], "KH-001")
+        entries = [json.loads(line) for line in (self.root / "audit.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["args"]["order_id"], "BN-1002")
+        self.assertEqual(entries[0]["action"], "denied")
 
     def test_contracts_include_approved_order_action_at_level_three(self):
         contracts = {contract["name"]: contract for contract in self.tools.contracts_view()}
