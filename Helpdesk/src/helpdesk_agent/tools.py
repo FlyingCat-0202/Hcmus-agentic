@@ -36,7 +36,7 @@ class HelpdeskTools:
         self.contracts = {
             "lookup_order": ToolContract(
                 "lookup_order", "Look up a fictional order owned by the requesting customer.",
-                {"order_id": "string, e.g. BN-1001", "customer_id": "string"}, {"ok": "bool", "order": "object|null", "error": "string|null", "hint": "string"},
+                {"order_id": "string, e.g. BN-1001", "customer_id": "string"}, {"ok": "bool", "order": "object|null", "error": "string|null", "hint": "string", "denied": "bool"},
                 0,
             ),
             "check_inventory": ToolContract(
@@ -64,7 +64,13 @@ class HelpdeskTools:
         # Use the same generic response for missing and foreign orders to avoid
         # confirming whether another customer's order ID exists.
         if not order or order.get("customer_id") != customer_id:
-            return {"ok": False, "order": None, "error": "Order not found", "hint": "Check the order ID and make sure it belongs to your account."}
+            self.audit.record(
+                tool="lookup_order",
+                action="denied",
+                args={"order_id": order_id, "customer_id": customer_id},
+                result="denied",
+            )
+            return {"ok": False, "order": None, "error": "Order not found", "hint": "Check the order ID and make sure it belongs to your account.", "denied": True}
         return {"ok": True, "order": order, "error": None, "hint": ""}
 
     def check_inventory(self, product: str) -> dict[str, Any]:

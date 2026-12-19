@@ -31,6 +31,10 @@ def main() -> None:
     decision.add_argument("approval_id")
     decision.add_argument("decision", choices=("approve", "reject"))
     commands.add_parser("tools", help="Show tool contracts and side-effect levels")
+    commands.add_parser("skills", help="List dynamically discovered SKILL.md files")
+    memory = commands.add_parser("memory", help="Inspect stored customer facts and session history")
+    memory.add_argument("--customer", default="KH-001")
+    memory.add_argument("--session", default="session-1")
     args = parser.parse_args()
 
     agent = HelpdeskAgent(PROJECT_DIR, RUNS_DIR)
@@ -40,6 +44,14 @@ def main() -> None:
         _print(agent.approvals.list_pending())
     elif args.command == "decide":
         _print(agent.approvals.decide(args.approval_id, args.decision == "approve"))
+    elif args.command == "skills":
+        _print(agent.scan_skills())
+    elif args.command == "memory":
+        _print({
+            "customer_id": args.customer,
+            "facts": agent.memory.recent_facts(args.customer, limit=10),
+            "session_history": agent.memory.session_history(args.session, customer_id=args.customer),
+        })
     else:
         _print(agent.tools.contracts_view())
 
