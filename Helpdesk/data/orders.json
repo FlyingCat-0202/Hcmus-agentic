@@ -1,0 +1,22 @@
+[
+  {"id":"BN-1001","customer_id":"KH-001","product_name":"Bước Nhẹ Everyday","sku":"BN-SHOE-001","status":"shipped","created_at":"2026-12-10"},
+  {"id":"BN-1002","customer_id":"KH-002","product_name":"Mây Êm Runner","sku":"BN-SHOE-002","status":"delivered","created_at":"2026-12-09"},
+  {"id":"BN-1003","customer_id":"KH-003","product_name":"Phố Canvas","sku":"BN-SHOE-003","status":"processing","created_at":"2026-12-11"},
+  {"id":"BN-1004","customer_id":"KH-004","product_name":"Mưa Nắng Sandal","sku":"BN-SHOE-004","status":"delivered","created_at":"2026-12-08"},
+  {"id":"BN-1005","customer_id":"KH-005","product_name":"Lá Nhẹ Slip-on","sku":"BN-SHOE-005","status":"cancelled","created_at":"2026-12-07"},
+  {"id":"BN-1006","customer_id":"KH-006","product_name":"Bước Nhẹ Everyday","sku":"BN-SHOE-001","status":"delivered","created_at":"2026-12-06"},
+  {"id":"BN-1007","customer_id":"KH-007","product_name":"Mây Êm Runner","sku":"BN-SHOE-002","status":"shipped","created_at":"2026-12-12"},
+  {"id":"BN-1008","customer_id":"KH-008","product_name":"Phố Canvas","sku":"BN-SHOE-003","status":"processing","created_at":"2026-12-13"},
+  {"id":"BN-1009","customer_id":"KH-009","product_name":"Mưa Nắng Sandal","sku":"BN-SHOE-004","status":"delivered","created_at":"2026-12-05"},
+  {"id":"BN-1010","customer_id":"KH-010","product_name":"Lá Nhẹ Slip-on","sku":"BN-SHOE-005","status":"shipped","created_at":"2026-12-14"},
+  {"id":"BN-1011","customer_id":"KH-011","product_name":"Gió Mát Trek","sku":"BN-SHOE-006","status":"processing","created_at":"2026-12-14"},
+  {"id":"BN-1012","customer_id":"KH-012","product_name":"Sớm Mai Loafer","sku":"BN-SHOE-007","status":"delivered","created_at":"2026-12-03"},
+  {"id":"BN-1013","customer_id":"KH-013","product_name":"Êm Chân Office","sku":"BN-SHOE-008","status":"shipped","created_at":"2026-12-15"},
+  {"id":"BN-1014","customer_id":"KH-014","product_name":"Mộc Mạc Clog","sku":"BN-SHOE-009","status":"processing","created_at":"2026-12-15"},
+  {"id":"BN-1015","customer_id":"KH-015","product_name":"Đường Xa Trail","sku":"BN-SHOE-010","status":"delivered","created_at":"2026-12-01"},
+  {"id":"BN-1016","customer_id":"KH-016","product_name":"Gió Mát Trek","sku":"BN-SHOE-006","status":"cancelled","created_at":"2026-12-02"},
+  {"id":"BN-1017","customer_id":"KH-017","product_name":"Sớm Mai Loafer","sku":"BN-SHOE-007","status":"shipped","created_at":"2026-12-16"},
+  {"id":"BN-1018","customer_id":"KH-018","product_name":"Êm Chân Office","sku":"BN-SHOE-008","status":"delivered","created_at":"2026-11-29"},
+  {"id":"BN-1019","customer_id":"KH-019","product_name":"Mộc Mạc Clog","sku":"BN-SHOE-009","status":"processing","created_at":"2026-12-16"},
+  {"id":"BN-1020","customer_id":"KH-020","product_name":"Đường Xa Trail","sku":"BN-SHOE-010","status":"shipped","created_at":"2026-12-17"}
+]

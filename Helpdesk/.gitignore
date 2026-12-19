@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+runs/state/
+runs/audit.jsonl
+runs/tickets.jsonl
+runs/approvals.json
+runs/trace.jsonl

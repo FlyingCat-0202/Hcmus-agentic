@@ -1,0 +1,9 @@
+.env
+Helpdesk.zip
+demo.zip
+*.pdf
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/

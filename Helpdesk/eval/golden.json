@@ -1,0 +1,10 @@
+[
+  {"query":"Đổi size trong vòng mấy ngày và cần điều kiện gì?","relevant_doc_ids":["doc#1"]},
+  {"query":"Thanh toán COD chuyển khoản và OTP","relevant_doc_ids":["doc#2"]},
+  {"query":"Bước Nhẹ dùng thông tin cá nhân ra sao?","relevant_doc_ids":["doc#3"]},
+  {"query":"Điều kiện nhân viên duyệt hoàn tiền, cần mã đơn lý do","relevant_doc_ids":["doc#4"]},
+  {"query":"Phí vận chuyển và thời gian giao hàng dự kiến","relevant_doc_ids":["doc#5"]},
+  {"query":"Bảo hành lỗi kỹ thuật nhà sản xuất bao nhiêu ngày","relevant_doc_ids":["doc#6"]},
+  {"query":"đổi trả sản phẩm còn nguyên hộp và hoàn tiền","relevant_doc_ids":["doc#1","doc#4"]},
+  {"query":"thanh toán và bảo vệ dữ liệu khách hàng OTP","relevant_doc_ids":["doc#2","doc#3"]}
+]

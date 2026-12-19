@@ -1,0 +1,12 @@
+[
+  {"sku":"BN-SHOE-001","name":"Bước Nhẹ Everyday","size":"38","color":"kem","stock":12,"price_vnd":690000},
+  {"sku":"BN-SHOE-002","name":"Mây Êm Runner","size":"39","color":"xanh navy","stock":7,"price_vnd":890000},
+  {"sku":"BN-SHOE-003","name":"Phố Canvas","size":"40","color":"trắng","stock":18,"price_vnd":490000},
+  {"sku":"BN-SHOE-004","name":"Mưa Nắng Sandal","size":"37","color":"nâu","stock":0,"price_vnd":550000},
+  {"sku":"BN-SHOE-005","name":"Lá Nhẹ Slip-on","size":"38","color":"xám","stock":5,"price_vnd":620000},
+  {"sku":"BN-SHOE-006","name":"Gió Mát Trek","size":"41","color":"rêu","stock":9,"price_vnd":990000},
+  {"sku":"BN-SHOE-007","name":"Sớm Mai Loafer","size":"39","color":"đen","stock":4,"price_vnd":790000},
+  {"sku":"BN-SHOE-008","name":"Êm Chân Office","size":"40","color":"đen","stock":11,"price_vnd":850000},
+  {"sku":"BN-SHOE-009","name":"Mộc Mạc Clog","size":"38","color":"be","stock":3,"price_vnd":570000},
+  {"sku":"BN-SHOE-010","name":"Đường Xa Trail","size":"42","color":"cam đất","stock":6,"price_vnd":1190000}
+]
