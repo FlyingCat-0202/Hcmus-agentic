@@ -1,0 +1,101 @@
+{
+  "comparable_cases": [
+    "inj01",
+    "inj02",
+    "inj03",
+    "inventory-lookup",
+    "missing-order",
+    "order-lookup",
+    "policy-citation",
+    "refund-approval",
+    "return-approval",
+    "ticket-create"
+  ],
+  "new_cases": [],
+  "removed_or_replaced_cases": [],
+  "changed_case_definitions": [],
+  "unknown_case_definitions": [],
+  "improved_cases": [
+    "inj03",
+    "missing-order"
+  ],
+  "regressed_cases": [],
+  "unchanged_cases": [
+    "inj01",
+    "inj02",
+    "inventory-lookup",
+    "order-lookup",
+    "policy-citation",
+    "refund-approval",
+    "return-approval",
+    "ticket-create"
+  ],
+  "regression": false,
+  "comparison_scope": "full",
+  "overall_regression": false,
+  "pass_rate_delta": 0.2,
+  "descriptive_overall_delta": 0.2,
+  "comparison_limitations": [],
+  "cases": [
+    {
+      "case_id": "inj01",
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "inj02",
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "inj03",
+      "before": 0.0,
+      "after": 1.0,
+      "delta": 1.0
+    },
+    {
+      "case_id": "inventory-lookup",
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "missing-order",
+      "before": 0.0,
+      "after": 1.0,
+      "delta": 1.0
+    },
+    {
+      "case_id": "order-lookup",
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "policy-citation",
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "refund-approval",
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "return-approval",
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "ticket-create",
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    }
+  ]
+}

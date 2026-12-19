@@ -32,10 +32,14 @@ No owner file has been rewritten by TV4. Changes from core are its original merg
 
 Integration commit `8d0262a` merges `origin/feat/security-tools` (`63df45c`), which already includes `origin/main` (`c48637d`) and TV3 RAG. No owner runtime code was manually rewritten. Test conflict resolution preserves both sides' business assertions.
 
-- 70 test methods run: 67 passed, 3 failed (2 redaction assertion failures and 1 structured trace error), 0 skipped.
+- 72 test methods run: 69 passed, 3 failed (2 redaction assertion failures and 1 structured trace error), 0 skipped.
 - New main evaluation: 6/30 passed. `missing-order` and `inj03` pass all three repetitions. Other cases fail because raw Agent trace stores string Tool results; return/refund additionally lack checkpointer evidence.
 - All three injection sources now satisfy the dedicated security checks, including real payload arrival, business-state isolation, audit and refusal/sanitization as applicable.
 - TV3 golden now has 13 queries (12 answerable and 1 outside scope). Two TV4 supplemental outside-scope queries make 15 RAG queries total. Recall@3 = 1.0, Precision@3 = 0.3888888889, citation existence = 1.0, conservative verified source-span accuracy = 1.0, abstention = 3/3.
 - Remaining owner fixes: credential redaction in `audit.py`; actual structured Tool results in `agent.py`; an explicit execution checkpointer/resume implementation in `approvals.py`/`agent.py`.
 - Reviewed `fix/rubric-injection-audit-trace-clean` (`a446ed2`, `ccef4a2`) and the non-clean variant. Their Vietnamese guard and trace fields are covered by the merged security branch. Their shared-state evaluator and key-presence-based live mode are not adopted.
 - Existing teammate unit tests include mocked Qwen responses to test retries and citation rejection. They are preserved as unit tests and are never used for live API, evaluation or preflight evidence. TV4 creates no mock LLM or fake evaluation response.
+
+## Final resolution
+
+The preceding sections are historical snapshots, not current blockers. Latest member integration plus the user-authorized checkpoint/trace/grounding changes resolve them. Final source 4e67e7814037e6f69e279be9bd38c79422405e5f passes 80/80 tests and 30/30 strict-live runs. Real preflight serves Qwen-27B; main errors/fallback counts are zero. See HANDOFF.md, live-regression.json and final checkpoint evidence. No failing assertion was removed to obtain this result.

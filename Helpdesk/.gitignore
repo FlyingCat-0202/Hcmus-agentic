@@ -11,4 +11,6 @@ runs/state/
 runs/audit.jsonl
 runs/tickets.jsonl
 runs/approvals.json
+runs/approvals.json.lock
+runs/approvals.json.tmp
 runs/trace.jsonl

@@ -23,7 +23,7 @@ def now():
 
 def safe(value):
     if isinstance(value, dict):
-        return {str(k): '[REDACTED]' if re.search(r'api.?key|authorization|secret|password|system.?prompt', str(k), re.I)
+        return {str(k): '[REDACTED]' if re.fullmatch(r'(?:(?:fit_ai_)?api[_-]?key|authorization|secret|password|system[_-]?prompt|access_token|refresh_token)', str(k), re.I)
                 else safe(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [safe(v) for v in value]
@@ -144,12 +144,16 @@ def execution(events, configured=False):
     hashes = {e.get('result', {}).get('content_sha256') for e in successful}
     # A policy completion is prose, so it is not a classification fallback.
     classification_calls = [e for e in events if e['name'] == 'classify']
-    classification_fallback = any(not any(e.get('classification') == c.get('result') for e in successful)
-                                  for c in classification_calls if 'error' not in c) if configured else False
-    fallback = int(classification_fallback) + (sum(sha256(text.encode()).hexdigest() not in hashes for text in policy_answers) if configured else 0)
+    classification_fallback = any(c.get('result', {}).get('fallback') is True or not any(
+        e.get('classification') and e['classification']['intent'] == c.get('result', {}).get('intent')
+        for e in successful) for c in classification_calls if 'error' not in c) if configured else False
+    empty_retrieval = any(e['name'] == 'retrieve' and e.get('result') == [] for e in events)
+    fallback = int(classification_fallback) + (sum(sha256(text.encode()).hexdigest() not in hashes for text in policy_answers) if configured and calls else 0)
     mode = ('live-api-failure' if errors and not successful else
             'mixed/fallback' if errors or fallback else
-            'live-qwen' if successful else 'local-guard' if not classification_calls else
+            'live-qwen' if successful else
+            'unverified-live' if configured and policy_answers and not empty_retrieval else
+            'local-guard' if not classification_calls else
             'unverified-live' if configured else 'offline-rules')
     return {'mode': mode, 'llm_calls': len(calls), 'llm_error_count': errors,
             'llm_fallback_count': fallback, 'sdk_retry_count': None,

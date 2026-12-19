@@ -7,6 +7,7 @@ from typing import Any, Iterator
 from uuid import uuid4
 
 from helpdesk_agent.audit import AuditLog
+from helpdesk_agent.workflow import ApprovalWorkflow
 
 
 class ApprovalInterrupt(Exception):
@@ -22,6 +23,7 @@ class ApprovalStore:
         self.tools = tools
         self.audit = audit
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.workflow = ApprovalWorkflow(self)
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
@@ -54,7 +56,12 @@ class ApprovalStore:
         return json.loads(self.path.read_text(encoding="utf-8"))
 
     def _write(self, items: dict[str, Any]) -> None:
-        self.path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary = self.path.with_suffix(self.path.suffix + '.tmp')
+        with temporary.open('w', encoding='utf-8') as file:
+            file.write(json.dumps(items, ensure_ascii=False, indent=2))
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary, self.path)
 
     def interrupt(self, *, order_id: str, customer_id: str, action: str, reason: str = "") -> dict[str, Any]:
         with self._locked():
@@ -81,6 +88,7 @@ class ApprovalStore:
                 },
                 result="pending",
             )
+            self.workflow.start(approval)
             raise ApprovalInterrupt(approval)
 
     def list_pending(self) -> list[dict[str, Any]]:
@@ -89,7 +97,12 @@ class ApprovalStore:
 
     def decide(self, approval_id: str, approve: bool) -> dict[str, Any]:
         with self._locked():
-            return self._decide_locked(approval_id, approve)
+            approval = self._read().get(approval_id)
+            if not approval or approval['status'] != 'pending':
+                return {"ok": False, "error": "Approval not found or already decided", "hint": "List pending approvals and retry."}
+            if not isinstance(approve, bool):
+                return {"ok": False, "error": "Invalid approval decision", "hint": "Choose approve or reject."}
+            return self.workflow.resume(approval, approve)
 
     def _decide_locked(self, approval_id: str, approve: bool) -> dict[str, Any]:
         items = self._read()

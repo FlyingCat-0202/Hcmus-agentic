@@ -105,13 +105,8 @@ def classify(
             return Classification.model_validate_json(factory(message))
         except (OpenAIError, RuntimeError, json.JSONDecodeError, ValidationError, ValueError, TypeError) as error:
             last_error = error
-    # After the requested live retries, degrade explicitly and mark the result.
-    if not candidate_factory and qwen.configured:
-        order_id, phone = _extract_entities(message)
-        return Classification(
-            intent=_guess_intent(message),
-            order_id=order_id,
-            phone=phone,
-            fallback=True,
-        )
-    raise ClassificationError(f"Could not classify message after {max_retries + 1} attempts: {last_error}")
+    # A configured model must fail visibly after the retry budget is exhausted.
+    # Keep provider response bodies out of the error shown in chat and trace logs.
+    raise ClassificationError(
+        f"Could not classify message after {max_retries + 1} attempts"
+    ) from last_error

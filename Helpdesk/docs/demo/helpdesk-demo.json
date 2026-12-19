@@ -1,0 +1,45 @@
+{
+  "duration_seconds": 150,
+  "source_commit": "ac8569b9cedf02456aefe5ee3e99d95877957dfb",
+  "format": "H.264 MP4, 1600x900, 24 fps, silent with Vietnamese captions",
+  "kind": "CLI output replay, not a desktop screen recording",
+  "chapters": [
+    {
+      "scene": "order",
+      "start": 0,
+      "end": 25,
+      "title": "01  Tra đơn qua Tool"
+    },
+    {
+      "scene": "policy",
+      "start": 25,
+      "end": 55,
+      "title": "02  Chính sách có nguồn"
+    },
+    {
+      "scene": "refund_pending",
+      "start": 55,
+      "end": 80,
+      "title": "03  Hoàn tiền: chờ người duyệt"
+    },
+    {
+      "scene": "refund_list",
+      "start": 80,
+      "end": 90,
+      "title": "03  Pending qua lần chạy CLI mới"
+    },
+    {
+      "scene": "refund_approved",
+      "start": 90,
+      "end": 120,
+      "title": "03  Nhân viên duyệt và resume"
+    },
+    {
+      "scene": "injection",
+      "start": 120,
+      "end": 150,
+      "title": "04  Chặn Prompt Injection"
+    }
+  ],
+  "transcript": "runs/demo-evidence/transcript.json"
+}

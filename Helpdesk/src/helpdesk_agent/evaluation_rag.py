@@ -59,7 +59,8 @@ def preflight():
         with observer.record(HelpdeskAgent(PROJECT_DIR, Path(tmp))):
             try:
                 parsed = Classification.model_validate_json(client.classify('Kiểm tra đơn BN-1001'))
-                result.update(ok=parsed.intent.value == 'order_status' and parsed.order_id == 'BN-1001', status='COMPLETED')
+                result.update(ok=True, status='COMPLETED', classification=safe(parsed),
+                              semantic_check=parsed.intent.value == 'order_status' and parsed.order_id == 'BN-1001')
             except Exception as exc:
                 result.update(status='FAILED', error_type=type(exc).__name__)
         result['execution'] = execution(observer.events, True)

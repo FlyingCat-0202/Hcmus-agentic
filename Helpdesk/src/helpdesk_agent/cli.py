@@ -21,6 +21,7 @@ def _print(value: object) -> None:
 def main() -> None:
     load_dotenv(PROJECT_DIR / ".env")
     parser = argparse.ArgumentParser(description="Bước Nhẹ fictional helpdesk agent")
+    parser.add_argument("--runs-dir", type=Path, default=RUNS_DIR, help="Directory for local state, trace and audit logs")
     commands = parser.add_subparsers(dest="command", required=True)
     chat = commands.add_parser("chat", help="Handle one customer message")
     chat.add_argument("message")
@@ -37,7 +38,7 @@ def main() -> None:
     memory.add_argument("--session", default="session-1")
     args = parser.parse_args()
 
-    agent = HelpdeskAgent(PROJECT_DIR, RUNS_DIR)
+    agent = HelpdeskAgent(PROJECT_DIR, args.runs_dir)
     if args.command == "chat":
         _print(agent.handle(args.message, customer_id=args.customer, session_id=args.session))
     elif args.command == "approvals":

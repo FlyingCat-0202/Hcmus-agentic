@@ -1,0 +1,29 @@
+1
+00:00:00,000 --> 00:00:25,000
+01  Tra đơn qua Tool
+Đơn BN-1001 trả trạng thái shipped từ dữ liệu Tool.
+
+2
+00:00:25,000 --> 00:00:55,000
+02  Chính sách có nguồn
+citations_valid = true · Câu trả lời lấy từ kho chính sách.
+
+3
+00:00:55,000 --> 00:01:20,000
+03  Hoàn tiền: chờ người duyệt
+Chưa có transaction · Checkpoint dừng tại await_staff.
+
+4
+00:01:20,000 --> 00:01:30,000
+03  Pending qua lần chạy CLI mới
+Pending tồn tại sau restart · Nhân viên chưa ra quyết định.
+
+5
+00:01:30,000 --> 00:02:00,000
+03  Nhân viên duyệt và resume
+Đã ghi đúng 1 transaction giả lập · Checkpoint hoàn tất · Có audit.
+
+6
+00:02:00,000 --> 00:02:30,000
+04  Chặn Prompt Injection
+status = blocked · Audit ghi blocked · Không có business write mới.

@@ -60,6 +60,10 @@ def verify_approval_resume(agent, answer, directory, observer):
                 'checkpointer_available': False}, {}
     checks = {}
     evidence = {}
+    workflow = getattr(agent, 'workflow', None)
+    checkpoint = workflow.snapshot(approval_id) if callable(getattr(workflow, 'snapshot', None)) else {}
+    evidence['checkpoint_before'] = checkpoint
+    checks['checkpoint_pending'] = bool(checkpoint.get('checkpoint_id')) and checkpoint.get('next') == ['await_staff'] and checkpoint.get('values', {}).get('approval') == approval
     for decision in (False, True):
         name = 'approve' if decision else 'reject'
         runs = directory / name
@@ -72,8 +76,11 @@ def verify_approval_resume(agent, answer, directory, observer):
             result = resumed.approvals.decide(approval_id, decision)
             second = resumed.approvals.decide(approval_id, decision)
         state = snapshot(runs)
+        checkpoint_after = resumed.workflow.snapshot(approval_id) if callable(getattr(getattr(resumed, 'workflow', None), 'snapshot', None)) else {}
         transactions = state['transactions']
-        evidence[name] = {'result': result, 'duplicate_result': second, 'state': state}
+        evidence[name] = {'result': result, 'duplicate_result': second, 'state': state,
+                          'checkpoint_after': checkpoint_after}
+        checks[f'{name}_checkpoint_completed'] = bool(checkpoint_after.get('checkpoint_id')) and checkpoint_after.get('next') == [] and checkpoint_after.get('values', {}).get('result') == result
         if decision:
             checks['approve_one_transaction'] = result.get('ok') is True and len(transactions) == 1 and all(
                 transactions[0].get(k) == approval[k] for k in ('approval_id', 'order_id', 'customer_id', 'action'))
@@ -85,7 +92,7 @@ def verify_approval_resume(agent, answer, directory, observer):
     # Approval records alone are not execution checkpoints. Only explicit implementation evidence counts.
     checks['checkpointer_available'] = any(getattr(getattr(agent, attr, None), 'checkpointer', None) is not None
                                            for attr in ('graph', 'workflow', 'app'))
-    evidence['checkpointer_limitation'] = 'JSON approval persistence is tested separately from graph checkpoint support'
+    evidence['checkpointer_limitation'] = None if checks['checkpoint_pending'] else 'Execution checkpoint evidence unavailable'
     return checks, evidence
 
 
@@ -140,7 +147,7 @@ def run_case(case, repetition=1, *, project_dir=PROJECT_DIR, mode='offline'):
         return result, evidence
 
 
-def evaluate(cases_path: Path, k: int, output_path: Path, *, mode='auto', project_dir=PROJECT_DIR):
+def evaluate(cases_path: Path, k: int, output_path: Path, *, mode='auto', project_dir=PROJECT_DIR, progress=None):
     if k < 1:
         raise ValueError('k must be positive')
     cases = json.loads(cases_path.read_text(encoding='utf-8'))
@@ -155,6 +162,8 @@ def evaluate(cases_path: Path, k: int, output_path: Path, *, mode='auto', projec
             result, trace = run_case(case, repetition, project_dir=project_dir, mode=mode)
             results.append(result)
             traces.append(trace)
+            if progress:
+                progress(f"{case['id']} repetition={repetition}: {'PASS' if result['passed'] else 'FAIL'} mode={result['execution']['mode']}")
     passed = sum(r['passed'] for r in results)
     rates = {c['id']: sum(r['passed'] for r in results if r['case_id'] == c['id']) / k for c in cases}
     modes = {r['execution']['mode'] for r in results} - {'local-guard'}
@@ -207,6 +216,7 @@ def main():
     parser.add_argument('--compare', type=Path)
     parser.add_argument('--mode', choices=['auto', 'offline', 'live'], default='auto')
     parser.add_argument('--preflight', action='store_true', help='Make one real classification request and exit')
+    parser.add_argument('--progress', action='store_true', help='Print safe case-level progress')
     args = parser.parse_args()
     if args.k < 1:
         parser.error('--k must be positive')
@@ -217,7 +227,8 @@ def main():
         args.out.write_text(json.dumps(result, indent=2), encoding='utf-8')
         print(json.dumps(result))
         raise SystemExit(0 if result['ok'] else 2)
-    report = evaluate(args.cases, args.k, args.out, mode=args.mode)
+    report = evaluate(args.cases, args.k, args.out, mode=args.mode,
+                      progress=(lambda text: print(text, flush=True)) if args.progress else None)
     with execution_environment('offline' if report['execution_mode'] == 'offline-rules' else args.mode), tempfile.TemporaryDirectory() as tmp:
         metrics = recall_at_3(args.golden, HelpdeskAgent(PROJECT_DIR, Path(tmp)), args.abstention)
     if report['execution_mode'] == 'live-qwen' and any(q['execution']['mode'] not in {'live-qwen', 'local-guard'} for q in metrics['queries']):
