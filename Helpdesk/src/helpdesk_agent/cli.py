@@ -50,7 +50,7 @@ def main() -> None:
         _print({
             "customer_id": args.customer,
             "facts": agent.memory.recent_facts(args.customer, limit=10),
-            "session_history": agent.memory.session_history(args.session),
+            "session_history": agent.memory.session_history(args.session, customer_id=args.customer),
         })
     else:
         _print(agent.tools.contracts_view())

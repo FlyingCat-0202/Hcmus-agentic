@@ -101,22 +101,33 @@ class MemoryStore:
             return {}
         return json.loads(path.read_text(encoding="utf-8"))
 
+    @staticmethod
+    def _session_key(session_id: str, customer_id: str | None) -> str | None:
+        if not customer_id:
+            return None
+        return f"{customer_id}::{session_id}"
+
     def append_turn(
         self,
         session_id: str,
         role: str,
         content: str,
         *,
+        customer_id: str | None = None,
         max_turns: int = 6,
         max_chars: int = 2000,
     ) -> list[dict[str, str]]:
+        key = self._session_key(session_id, customer_id) or session_id
         sessions = self._read_sessions()
-        turns = sessions.get(session_id, [])
+        turns = sessions.get(key, [])
         turns.append({"role": role, "content": truncate_text(content, 800)})
         compacted = compact_history(turns, max_turns=max_turns, max_chars=max_chars)
-        sessions[session_id] = compacted
+        sessions[key] = compacted
         self._sessions_path().write_text(json.dumps(sessions, ensure_ascii=False, indent=2), encoding="utf-8")
         return compacted
 
-    def session_history(self, session_id: str) -> list[dict[str, str]]:
-        return self._read_sessions().get(session_id, [])
+    def session_history(self, session_id: str, *, customer_id: str | None = None) -> list[dict[str, str]]:
+        key = self._session_key(session_id, customer_id)
+        if key is None:
+            return []
+        return self._read_sessions().get(key, [])
