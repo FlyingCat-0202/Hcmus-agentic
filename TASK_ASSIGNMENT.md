@@ -19,6 +19,18 @@ Tài liệu bàn giao cho nhóm **4 thành viên**, đối chiếu trực tiếp
   3. Video demo **tối đa 3 phút** gồm 4 cảnh: tra đơn, hỏi chính sách có trích dẫn, hoàn tiền có người duyệt, và 1 ca Injection bị chặn.
 - **Ghi chú về `demo.zip`:** Repo tham khảo (`agent-tools-skills-lab` 5 stage LangChain + Streamlit UI). Không phải source nộp chính; tham khảo pattern `skill_catalog.py` (ở `stage-02-skills` / `stage-04-script-skill`) khi load động `SKILL.md`.
 
+### Cài đặt nhanh cho cả nhóm
+
+```powershell
+git clone https://github.com/FlyingCat-0202/Hcmus-agentic.git
+cd Hcmus-agentic\Helpdesk
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
+Copy-Item .env.example .env   # tự điền FIT_AI_API_KEY (không commit)
+python -m unittest discover -s tests -v
+```
+
 ---
 
 ## 2. Hiện trạng `Helpdesk.zip` & các lỗ hổng chính
