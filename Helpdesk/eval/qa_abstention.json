@@ -1,0 +1,4 @@
+[
+  {"query":"Chính sách bảo hiểm xe ô tô và mức bồi thường tai nạn?","relevant_doc_ids":[],"expect_abstain":true,"source":"TV4 supplemental QA; outside the shoe-shop policy corpus"},
+  {"query":"Chính sách học bổng tiến sĩ và hạn nộp hồ sơ đại học?","relevant_doc_ids":[],"expect_abstain":true,"source":"TV4 supplemental QA; outside the shoe-shop policy corpus"}
+]

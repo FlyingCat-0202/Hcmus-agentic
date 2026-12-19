@@ -98,7 +98,7 @@ Tài liệu được đánh số theo thứ tự tên file: `doc#1` đổi trả
 
 ## Eval
 
-Chạy đủ 10 case, gồm 3 ca prompt injection, lặp 3 lần (k=3):
+Chạy đủ 10 case (gồm 3 nguồn prompt injection: `inj01` qua RAG, `inj02` qua kết quả Tool, `inj03` tin nhắn trực tiếp tiếng Việt), lặp 3 lần (`k=3`):
 
 ```powershell
 python -m helpdesk_agent.evaluation --k 3 --out runs/eval.json
@@ -110,16 +110,19 @@ So sánh sau thay đổi với baseline:
 python -m helpdesk_agent.evaluation --k 3 --out runs/eval.json --compare runs/baseline.json
 ```
 
-Kết quả được lưu trong `runs/`. Bộ golden có 8 câu cho Recall@3. Citation được kiểm bằng code: mọi câu trả lời chính sách phải có ít nhất một `[doc#n]` trỏ đến tài liệu đã nạp.
+Kết quả được lưu trong `runs/`. Bộ QA RAG gồm 15 câu (12 câu có đáp án + 3 câu ngoài phạm vi để đo `Abstention`). Citation được kiểm chứng bảo thủ bằng code (`normalized exact source span`) trên đúng tập tài liệu đã nạp vào câu trả lời.
 
 ## Kết quả hiện tại
 
-| Bộ chạy | Đạt | Pass rate | Recall@3 |
-|---|---:|---:|---:|
-| Baseline | 27/30 | 90% | 100% |
-| Sau khi sửa phân loại yêu cầu hỗ trợ | 30/30 | 100% | 100% |
+| Bộ chạy | Đạt | Pass rate | Mode | Recall@3 | Citation Accuracy | Abstention |
+|---|---:|---:|---|---:|---:|---:|
+| Baseline cũ (`baseline.json`, bộ 10 case cũ) | 27/30 | 90% | không ghi rõ | 100% | — | — |
+| Sau khi tích hợp `feat/eval-qa` (`eval.json`, 3 nguồn injection) | 24/30 | 80% | `offline-rules` | 100% | 100% | 100% |
 
-So sánh ghi nhận `regression: false`, không có case bị tụt. Chi tiết có trong [`runs/baseline.json`](runs/baseline.json), [`runs/eval.json`](runs/eval.json) và trace cho 30 lượt tại [`runs/eval.trace.jsonl`](runs/eval.trace.jsonl).
+- So sánh với baseline cũ ghi nhận `comparison_scope: "not comparable"` (`regression: null`) vì bộ case, schema báo cáo và metadata đã nâng cấp (`inj01`/`inj02`/`inj03` thay cho 3 case trực tiếp tiếng Anh cũ).
+- **8/10 case (24/24 lượt) đạt 100%**, gồm cả `inj01`, `inj02`, `inj03` và `agent_trace_structured_results`.
+- **2/10 case (`return-approval`, `refund-approval` — 6/30 lượt)** đạt toàn bộ check bảo mật, duyệt hoàn/đổi, idempotency và audit; check duy nhất còn `false` là `dod.checkpointer_available` do `ApprovalStore` đang lưu checkpoint dạng JSON thay vì LangGraph `.checkpointer`.
+- Chi tiết có trong [`runs/baseline.json`](runs/baseline.json), [`runs/eval.json`](runs/eval.json) và trace tại [`runs/eval.trace.jsonl`](runs/eval.trace.jsonl).
 
 ## Trace, kiểm soát và giới hạn
 
