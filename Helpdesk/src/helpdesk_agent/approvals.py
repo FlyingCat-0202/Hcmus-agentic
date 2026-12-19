@@ -28,13 +28,12 @@ class ApprovalStore:
     def _write(self, items: dict[str, Any]) -> None:
         self.path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    def interrupt(self, *, order_id: str, customer_id: str, action: str, reason: str = "") -> dict[str, Any]:
+    def interrupt(self, *, order_id: str, customer_id: str, action: str) -> dict[str, Any]:
         approval = {
             "approval_id": f"A-{uuid4().hex[:8].upper()}",
             "order_id": order_id,
             "customer_id": customer_id,
             "action": action,
-            "reason": reason.strip(),
             "status": "pending",
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -44,12 +43,7 @@ class ApprovalStore:
         self.audit.record(
             tool="request_approval",
             action="write",
-            args={
-                "approval_id": approval["approval_id"],
-                "order_id": order_id,
-                "action": action,
-                "reason": approval["reason"],
-            },
+            args={"approval_id": approval["approval_id"], "order_id": order_id, "action": action},
             result="pending",
         )
         raise ApprovalInterrupt(approval)
