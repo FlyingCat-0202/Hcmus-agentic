@@ -52,7 +52,7 @@ class HelpdeskTools:
             "approved_order_action": ToolContract(
                 "approved_order_action", "Record an order action only after human approval.",
                 {"approval_id": "string", "order_id": "string", "customer_id": "string", "action": "return|refund"},
-                {"ok": "bool", "status": "string"}, 2,
+                {"ok": "bool", "status": "string"}, 3,
             ),
         }
 

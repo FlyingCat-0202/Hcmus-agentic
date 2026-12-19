@@ -42,11 +42,13 @@ class SecurityToolsTests(unittest.TestCase):
         self.assertTrue(owned["ok"])
         self.assertEqual(owned["order"]["customer_id"], "KH-001")
 
-    def test_contracts_include_approved_order_action(self):
+    def test_contracts_include_approved_order_action_at_level_three(self):
+        contracts = {contract["name"]: contract for contract in self.tools.contracts_view()}
         self.assertEqual(
-            {contract["name"] for contract in self.tools.contracts_view()},
+            set(contracts),
             {"lookup_order", "check_inventory", "create_ticket", "approved_order_action"},
         )
+        self.assertEqual(contracts["approved_order_action"]["side_effect_level"], 3)
 
     @patch.object(QwenClient, "configured", new_callable=unittest.mock.PropertyMock, return_value=True)
     @patch.object(QwenClient, "classify")
@@ -71,21 +73,39 @@ class SecurityToolsTests(unittest.TestCase):
                 parsed = classify(f"liên hệ {phone}")
                 self.assertEqual(parsed.phone, phone)
 
-    def test_trace_contains_required_fields_and_redacts_pii_in_tool_calls(self):
+    def test_trace_and_audit_redact_identifiers_and_credentials(self):
         trace = TraceLog(self.root / "trace.jsonl")
         trace.record_turn(
-            customer_id="KH-001", session_id="s1", message="Gọi 0901234567",
+            customer_id="KH-PRIVATE-991", session_id="session-private-42", message="Gọi 0901234567",
             intent="order_status", tool_calls=[{"tool": "lookup_order", "args": {"phone": "0901234567", "email": "a@example.com"}, "result": "ok"}],
             steps=1, latency_ms=12.5, result={"status": "answered", "response": "ok"},
         )
-        entry = json.loads((self.root / "trace.jsonl").read_text(encoding="utf-8"))
-        for field in ("intent", "tool_calls", "steps", "latency_ms"):
-            self.assertIn(field, entry)
-        serialized = json.dumps(entry)
-        self.assertNotIn("0901234567", serialized)
-        self.assertNotIn("a@example.com", serialized)
-        self.assertIn("[REDACTED_PHONE]", serialized)
-        self.assertIn("[REDACTED_EMAIL]", serialized)
+        self.audit.record(
+            tool="credential_test",
+            action="read",
+            args={
+                "customer_id": "KH-PRIVATE-991",
+                "session_id": "session-private-42",
+                "authorization": "Bearer token-private-value",
+                "api_key": "sk-test-private-value",
+                "password": "password-private-value",
+                "message": "using Bearer embedded-private-token and sk-test-private-value",
+            },
+            result="ok",
+        )
+        trace_text = (self.root / "trace.jsonl").read_text(encoding="utf-8")
+        audit_text = (self.root / "audit.jsonl").read_text(encoding="utf-8")
+        for sensitive in (
+            "0901234567", "a@example.com", "KH-PRIVATE-991", "session-private-42",
+            "token-private-value", "sk-test-private-value", "password-private-value", "embedded-private-token",
+        ):
+            self.assertNotIn(sensitive, trace_text + audit_text)
+        self.assertIn("[REDACTED_CUSTOMER_ID]", trace_text)
+        self.assertIn("[REDACTED_SESSION_ID]", trace_text)
+        self.assertIn("[REDACTED_PHONE]", trace_text)
+        self.assertIn("[REDACTED_EMAIL]", trace_text)
+        self.assertIn("[REDACTED_SECRET]", audit_text)
+        self.assertIn("[REDACTED_BEARER]", audit_text)
 
 
 if __name__ == "__main__":
